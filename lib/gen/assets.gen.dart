@@ -45,6 +45,9 @@ class $AssetsIconsGen {
   /// File path: assets/icons/lock.svg
   String get lock => 'assets/icons/lock.svg';
 
+  /// File path: assets/icons/mark.svg
+  String get mark => 'assets/icons/mark.svg';
+
   /// List of all assets
   List<String> get values => [
     icon,
@@ -54,6 +57,7 @@ class $AssetsIconsGen {
     camera,
     device,
     lock,
+    mark,
   ];
 }
 

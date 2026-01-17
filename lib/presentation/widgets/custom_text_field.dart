@@ -94,7 +94,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
               color: Colors.black,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 14),
         ],
 
         // --- The Actual Input Field ---

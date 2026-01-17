@@ -1,6 +1,6 @@
 abstract class AppRoutes {
 
-  static const home="/home";
+/// splash=====================
   static const splash="/splash";
 
 
@@ -10,6 +10,14 @@ abstract class AppRoutes {
   static const forgetPass="/forgetPass";
   static const resetPass="/resetPass";
   static const pinCode="/pinCode";
+  static const otherInformation="/otherInformation";
+  static const location="/location";
+
+
+
+
+  ///home==================================
+  static const home="/home";
 
 
 

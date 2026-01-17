@@ -12,7 +12,7 @@ Widget buildTitleSubTitle(String title, String subTitle) {
     children: [
       Text(title, style: AppTextStyle.sub_h1_24()),
       const SizedBox(height: 12),
-      Text(subTitle, style: AppTextStyle.body_3_12(color: Colors.grey)),
+      Text(subTitle, style: AppTextStyle.body_2_14(color: Colors.grey)),
     ],
   );
 }
