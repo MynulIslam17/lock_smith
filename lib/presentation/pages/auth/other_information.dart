@@ -44,6 +44,7 @@ class _OtherInformationState extends State<OtherInformation> {
       body: SafeArea(
         child: Column(
           children: [
+
             // Progress Indicator
             Padding(
               padding: const EdgeInsets.all(20),
@@ -55,18 +56,36 @@ class _OtherInformationState extends State<OtherInformation> {
                   Row(
                     children: List.generate(totalSections, (index) {
                       return Expanded(
-                        child: Container(
-                          margin: EdgeInsets.only(right: index < totalSections - 1 ? 8 : 0),
-                          height: 4,
-                          decoration: BoxDecoration(
-                            color: index <= currentSection ? AppColors.red500 : Colors.grey.shade300,
-                            borderRadius: BorderRadius.circular(2),
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () {
+                            setState(() {
+                              currentSection = index;
+                            });
+                          },
+                          child: Container(
+
+                            padding: const EdgeInsets.symmetric(vertical: 26),
+                            margin: EdgeInsets.only(right: index < totalSections - 1 ? 8 : 0),
+                            decoration: const BoxDecoration(
+                              color: Colors.transparent, // Keeps the clickable area invisible
+                            ),
+                            child: Container(
+                              height: 6, // Visual line height
+                              decoration: BoxDecoration(
+                                color: index <= currentSection
+                                    ? AppColors.red500
+                                    : Colors.grey.shade300,
+                                borderRadius: BorderRadius.circular(3),
+                              ),
+                            ),
                           ),
                         ),
                       );
                     }),
                   ),
-                  const SizedBox(height: 8),
+
+                  const SizedBox(height: 0),
                   Text(
                     "Step ${currentSection + 1} of $totalSections",
                     style: TextStyle(color: Colors.grey.shade600, fontSize: 14),

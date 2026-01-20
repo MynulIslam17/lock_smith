@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lock_smith_car_service/core/constants/app_colors.dart';
 
 class CustomTextField extends StatefulWidget {
   final TextEditingController? controller;
@@ -139,7 +140,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
             ),
             // Border logic
             focusedBorder: _buildBorder(widget.borderColor ?? Colors.blue),
-            enabledBorder: _buildBorder(widget.borderColor ?? Colors.grey.withOpacity(0.3)),
+            enabledBorder: _buildBorder(widget.borderColor ?? AppColors.black200),
             errorBorder: _buildBorder(Colors.red),
             focusedErrorBorder: _buildBorder(Colors.red),
             errorText: widget.errorText,

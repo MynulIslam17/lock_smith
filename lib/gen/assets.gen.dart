@@ -33,39 +33,111 @@ class $AssetsIconsGen {
   /// File path: assets/icons/Search.svg
   String get search => 'assets/icons/Search.svg';
 
+  /// File path: assets/icons/bag.svg
+  String get bag => 'assets/icons/bag.svg';
+
+  /// File path: assets/icons/bell.svg
+  String get bell => 'assets/icons/bell.svg';
+
   /// File path: assets/icons/calander.svg
   String get calander => 'assets/icons/calander.svg';
 
   /// File path: assets/icons/camera.svg
   String get camera => 'assets/icons/camera.svg';
 
+  /// File path: assets/icons/car.svg
+  String get car => 'assets/icons/car.svg';
+
+  /// File path: assets/icons/currency.svg
+  String get currency => 'assets/icons/currency.svg';
+
+  /// File path: assets/icons/danger.svg
+  String get danger => 'assets/icons/danger.svg';
+
   /// File path: assets/icons/device.svg
   String get device => 'assets/icons/device.svg';
+
+  /// File path: assets/icons/home.svg
+  String get home => 'assets/icons/home.svg';
+
+  /// File path: assets/icons/key.svg
+  String get key => 'assets/icons/key.svg';
 
   /// File path: assets/icons/lock.svg
   String get lock => 'assets/icons/lock.svg';
 
+  /// File path: assets/icons/logo.svg
+  String get logo => 'assets/icons/logo.svg';
+
   /// File path: assets/icons/mark.svg
   String get mark => 'assets/icons/mark.svg';
 
+  /// File path: assets/icons/profile.png
+  AssetGenImage get profile => const AssetGenImage('assets/icons/profile.png');
+
+  /// File path: assets/icons/user.svg
+  String get user => 'assets/icons/user.svg';
+
+  /// File path: assets/icons/vrn.svg
+  String get vrn => 'assets/icons/vrn.svg';
+
+  /// File path: assets/icons/work.svg
+  String get work => 'assets/icons/work.svg';
+
   /// List of all assets
-  List<String> get values => [
+  List<dynamic> get values => [
     icon,
     locationCheck,
     search,
+    bag,
+    bell,
     calander,
     camera,
+    car,
+    currency,
+    danger,
     device,
+    home,
+    key,
     lock,
+    logo,
     mark,
+    profile,
+    user,
+    vrn,
+    work,
   ];
+}
+
+class $AssetsImagesGen {
+  const $AssetsImagesGen();
+
+  /// File path: assets/images/back.png
+  AssetGenImage get back => const AssetGenImage('assets/images/back.png');
+
+  /// File path: assets/images/front.png
+  AssetGenImage get front => const AssetGenImage('assets/images/front.png');
+
+  /// File path: assets/images/logo.png
+  AssetGenImage get logo => const AssetGenImage('assets/images/logo.png');
+
+  /// File path: assets/images/profile.jpg
+  AssetGenImage get profile => const AssetGenImage('assets/images/profile.jpg');
+
+  /// List of all assets
+  List<AssetGenImage> get values => [back, front, logo, profile];
 }
 
 class Assets {
   const Assets._();
 
+  static const String aEnv = '.env';
   static const $AssetsGifsGen gifs = $AssetsGifsGen();
   static const $AssetsIconsGen icons = $AssetsIconsGen();
+  static const $AssetsImagesGen images = $AssetsImagesGen();
+
+  /// List of all assets
+  static List<String> get values => [aEnv];
 }
 
 class AssetGenImage {

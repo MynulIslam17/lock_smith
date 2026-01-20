@@ -1,0 +1,512 @@
+import 'dart:io';
+
+import 'package:dotted_border/dotted_border.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:lock_smith_car_service/core/constants/app_colors.dart';
+import 'package:lock_smith_car_service/core/constants/app_text_style.dart';
+import 'package:lock_smith_car_service/core/utils/status.dart';
+import 'package:lock_smith_car_service/presentation/widgets/attend_date_field.dart';
+import 'package:lock_smith_car_service/presentation/widgets/car_info_card.dart';
+import 'package:lock_smith_car_service/presentation/widgets/client_info.dart';
+import 'package:lock_smith_car_service/presentation/widgets/custom_button.dart';
+import 'package:lock_smith_car_service/presentation/widgets/custom_image_container.dart';
+import 'package:lock_smith_car_service/presentation/widgets/custom_imagepicker.dart';
+
+import '../../widgets/key_source_card.dart';
+
+class InProgressJobDetails extends StatefulWidget {
+  const InProgressJobDetails({super.key});
+
+  @override
+  State<InProgressJobDetails> createState() => _InProgressJobDetailsState();
+}
+
+class _InProgressJobDetailsState extends State<InProgressJobDetails> {
+  List<String> _incompleteReason = [
+    "Unable to Complete (Main Dealer)",
+    "Unable to Complete(Don't have tools/equipment)",
+    "Unable to Complete (Electrical fault)",
+    "Others",
+  ];
+
+  List<String> _imageTitle = [
+    "Photo of the front of the vehicle.",
+    "Photo of the side view of the vehicle.",
+    "Photo of the key/fob with the blade taken out.",
+    "Photo of the dashboard while the vehicle is running..",
+    "Other photo.",
+  ];
+
+  List<String> carImages = [
+    "assets/images/front.png",
+    "assets/images/back.png",
+    "assets/images/back.png",
+    "assets/images/front.png",
+    "assets/images/back.png",
+  ];
+
+  String? selectValue;
+
+  List<File?> images = [null, null, null, null, null];
+
+  final ImagePicker picker = ImagePicker();
+
+  late final jobStatus? status;
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+
+    status = Get.arguments as jobStatus;
+  }
+
+  // Show dialog to choose camera or gallery
+  void showImageSourceDialog(int index) {
+    showModalBottomSheet(
+      context: context,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Camera option
+            ListTile(
+              leading: Icon(Icons.camera_alt, color: AppColors.red500),
+              title: Text('Camera'),
+              onTap: () {
+                Navigator.pop(context); // Close dialog
+                pickImage(index, ImageSource.camera); // Open camera
+              },
+            ),
+            // Gallery option
+            ListTile(
+              leading: Icon(Icons.photo_library, color: AppColors.red500),
+              title: Text('Gallery'),
+              onTap: () {
+                Navigator.pop(context); // Close dialog
+                pickImage(index, ImageSource.gallery); // Open gallery
+              },
+            ),
+            SizedBox(height: 16),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> pickImage(int index, ImageSource source) async {
+    final XFile? pickedFile = await picker.pickImage(
+      source: source,
+      maxWidth: 1920,
+      maxHeight: 1080,
+      imageQuality: 85,
+    );
+
+    if (pickedFile != null) {
+      setState(() {
+        images[index] = File(pickedFile.path);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+
+      body: SafeArea(
+        child: CustomScrollView(
+          slivers: [
+            SliverAppBar(
+              title: Text("Details"),
+              centerTitle: true,
+              pinned: false,
+              floating: true,
+              snap: false,
+              surfaceTintColor: Colors.transparent,
+              backgroundColor: Colors.white,
+
+              leading: IconButton(
+                onPressed: () {
+                  Get.back();
+                },
+                icon: Icon(Icons.arrow_back_ios),
+              ),
+            ),
+
+            SliverPadding(
+              padding: EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+              sliver: SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    /// profile section
+                    ClientInfo(
+                      name: "AutoCare Garage",
+                      address: "London, UK",
+                      imageUrl: "assets/images/profile.jpg",
+                      isBidded: true,
+                      providerBidPrice: "1250",
+                      biddedColor: status == jobStatus.completed
+                          ? AppColors.green400
+                          : null,
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    ///==================================================
+                    // this section will show if status rejected
+                    ///================================================
+                    if (status == jobStatus.rejected) ...[
+                      Text(
+                        "Winning Quotation",
+                        style: AppTextStyle.h5_20_600().copyWith(fontSize: 18),
+                      ),
+                      const SizedBox(height: 10),
+
+                      ElevatedButton.icon(
+                        onPressed: () {},
+                        style: ElevatedButton.styleFrom(
+                          fixedSize: Size(120, 50),
+                          backgroundColor: AppColors.red500,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                        label: Text(
+                          "555",
+                          style: AppTextStyle.h5_20_500(
+                            color: Colors.white,
+                          ).copyWith(fontSize: 17),
+                        ),
+                        icon: Icon(Icons.currency_pound, color: Colors.white),
+                      ),
+                      const SizedBox(height: 24),
+                    ],
+
+                    ///==================================================
+
+                    ///==================================================
+                    // this section will show if status incompleted
+                    ///================================================
+                    if (status == jobStatus.incompleted) ...[
+                      Text(
+                        "Reason incomplete",
+                        style: AppTextStyle.h5_20_600().copyWith(fontSize: 18),
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        "Unable to Complete (Main Dealer)",
+                        style: AppTextStyle.body_2_14(color: AppColors.black300),
+                      ),
+
+                      const SizedBox(height: 24),
+                    ],
+
+                    ///==================================================
+
+
+
+                    Row(
+                      children: [
+                        Expanded(
+                          child: AttendDateField(
+                            label: "Attend Date",
+                            value: "12 Jan 2025",
+                          ),
+                        ),
+                        const SizedBox(width: 15),
+                        Expanded(
+                          child: AttendDateField(
+                            label: "Deadline Date",
+                            value: "17 Jan 2025",
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    CarInfoCard(
+                      vrn: "API",
+                      vin: "API",
+                      make: "BMW",
+                      model: "BMW i5",
+                      jobType: "Spare Key Job",
+                      keyType: "Standard Key",
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    KeySourceCard(
+                      keySourceValue: '101',
+                      stockLotNo: '404',
+                      poNo: '404',
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    Text(
+                      "Other Details",
+                      style: AppTextStyle.sub_h4_16(color: AppColors.black500),
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    Container(
+                      padding: EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.grey.withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: Colors.grey.withOpacity(0.2),
+                          width: 0.8,
+                        ),
+                      ),
+                      child: Text(
+                        "will be distracted by the readable content of a page when looking at its layout. Normal distribution of letters..will be distracted by the readable content of a page when looking at its layout. Normal distribution of letterwill be distracted by the readable content of a page when looking at its layout. Normal distribution of letterwill be distracted by the readable content of a page when looking at its layout. Normal distribution of letter",
+                        style: AppTextStyle.body_2_14(
+                          color: AppColors.black400,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 30),
+
+                    /// =====================================================================
+                    // this section will changes based on the status
+
+                    /// ====================================================================
+
+                    /// input filed of images will show if status (inProgress)
+                    if (status == jobStatus.inProgress) ...[
+                      _buildDashedContainer(
+                        index: 0,
+                        text:
+                            " Take a clear photo of the front of the vehicle.",
+                      ),
+
+                      const SizedBox(height: 20),
+
+                      _buildDashedContainer(
+                        index: 1,
+                        text:
+                            "Take a clear photo of the side view of the vehicle.",
+                      ),
+                      const SizedBox(height: 20),
+                      _buildDashedContainer(
+                        index: 2,
+                        text:
+                            "Take a clear photo of the key/fob with the blade taken out.",
+                      ),
+                      const SizedBox(height: 20),
+                      _buildDashedContainer(
+                        index: 3,
+                        text: "Start the car and take a clear dashboard photo",
+                      ),
+                      const SizedBox(height: 20),
+
+                      _buildDashedContainer(index: 4, text: "Other photo."),
+
+                      const SizedBox(height: 24),
+
+                      /// incomplete dropdown section
+                      DropdownButtonFormField<String>(
+                        dropdownColor: AppColors.white300,
+
+                        decoration: InputDecoration(
+                          filled: true,
+                          fillColor: AppColors.red50,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 30,
+                          ),
+                          hintText: 'Select reason for incompletion',
+                          hintStyle: AppTextStyle.body_1_16().copyWith(
+                            color: AppColors.red400,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(
+                              color: AppColors.red500,
+                              width: 1.5,
+                            ),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(
+                              color: AppColors.red500,
+                              width: 1.5,
+                            ),
+                          ),
+
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(
+                              color: AppColors.red700,
+                              width: 2.0,
+                            ),
+                          ),
+                        ),
+                        value: selectValue,
+                        isExpanded: true,
+                        items: _incompleteReason.map((reason) {
+                          return DropdownMenuItem<String>(
+                            value: reason,
+                            child: Row(
+                              children: [
+                                CircleAvatar(
+                                  radius: 6,
+                                  backgroundColor: AppColors.red500,
+                                ),
+                                const SizedBox(width: 7),
+                                Expanded(
+                                  child: Text(
+                                    reason,
+                                    style: AppTextStyle.body_1_16(),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }).toList(),
+                        onChanged: (String? value) {
+                          setState(() {
+                            selectValue = value;
+                          });
+                        },
+                        validator: (value) =>
+                            value == null ? 'Please select a reason' : null,
+                        icon: const Icon(
+                          Icons.arrow_drop_down,
+                          color: AppColors.red500,
+                        ),
+                      ),
+
+                      const SizedBox(height: 24),
+
+                      CustomButton(text: "Complete Job", onPressed: () {}),
+                    ]
+                    /// images of car section will show if status (completed)
+                    else if (status == jobStatus.completed) ...[
+                      ...List.generate(
+                        _imageTitle.length,
+                        (index) => Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 20),
+                          child: _buildServiceImageSection(
+                            _imageTitle[index],
+                            carImages[index],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDashedContainer({
+    required int index,
+    double height = 100,
+    required String text,
+    String btnText = "Upload image",
+    Color borderColor = AppColors.red500,
+    Color btnColor = AppColors.red500,
+  }) {
+    return DottedBorder(
+      borderType: BorderType.RRect,
+      radius: const Radius.circular(8),
+      dashPattern: [6, 4],
+      strokeWidth: 2,
+      color: borderColor,
+      child: Container(
+        height: images[index] != null ? 200 : 100,
+        width: double.infinity,
+        child: images[index] != null
+            ? Stack(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Image.file(
+                      images[index]!,
+                      width: double.infinity,
+                      height: double.infinity,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                  Positioned(
+                    top: 8,
+                    right: 8,
+                    child: GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          images[index] = null;
+                        });
+                      },
+                      child: Container(
+                        padding: EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: Colors.red,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(Icons.close, color: Colors.white, size: 20),
+                      ),
+                    ),
+                  ),
+                ],
+              )
+            : Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Text(text, style: AppTextStyle.body_2_14()),
+                  ),
+                  const SizedBox(height: 10),
+                  ElevatedButton.icon(
+                    onPressed: () => showImageSourceDialog(index),
+                    label: Text(btnText),
+                    icon: Icon(Icons.add),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: btnColor,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+      ),
+    );
+  }
+
+  Widget _buildServiceImageSection(String title, String imageUrl) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: AppTextStyle.h5_20_600().copyWith(fontSize: 18)),
+        const SizedBox(height: 15),
+
+        CustomCachedImage(
+          height: 200,
+          width: double.infinity,
+          imageUrl: imageUrl,
+        ),
+      ],
+    );
+  }
+}

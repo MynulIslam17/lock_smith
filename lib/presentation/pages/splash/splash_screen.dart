@@ -32,7 +32,7 @@ class _SplashScreenState extends State<SplashScreen> {
     await Future.delayed(Duration(seconds: 4));
 
 
-    Get.offNamed(AppRoutes.login);
+    Get.offNamed(AppRoutes.bottomNav);
 
 
 

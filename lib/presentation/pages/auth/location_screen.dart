@@ -2,13 +2,13 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:http/http.dart' as http;
 import 'package:uuid/uuid.dart';
 import 'package:lock_smith_car_service/core/constants/app_colors.dart';
 import 'package:lock_smith_car_service/presentation/widgets/custom_button.dart';
-import '../../../gen/assets.gen.dart';
+import 'package:lock_smith_car_service/routes/app_routes.dart';
 
 // --- MODELS ---
 class Prediction {
@@ -34,7 +34,10 @@ class PlaceDetails {
     final locationData = geometry?['location'] as Map<String, dynamic>?;
     if (locationData == null) throw const FormatException('Invalid location');
     return PlaceDetails(
-      location: LatLng((locationData['lat'] as num).toDouble(), (locationData['lng'] as num).toDouble()),
+      location: LatLng(
+          (locationData['lat'] as num).toDouble(),
+          (locationData['lng'] as num).toDouble()
+      ),
       formattedAddress: json['formatted_address'] as String?,
     );
   }
@@ -48,32 +51,29 @@ class GoogleMapsService {
   GoogleMapsService(this.apiKey);
 
   Future<List<Prediction>> getAutocomplete(String input, String sessionToken) async {
-    final uri = Uri.parse('$_baseUrl/autocomplete/json?input=$input&key=$apiKey&sessiontoken=$sessionToken&components=country:bd');
+    // UPDATED: Removed 'components=country:bd' to allow global searching
+    // Added 'language=en' for consistent global results
+    final uri = Uri.parse(
+        '$_baseUrl/autocomplete/json?input=$input&key=$apiKey&sessiontoken=$sessionToken&language=en');
+
     try {
       final response = await http.get(uri);
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
-        return (data['predictions'] as List).map((p) => Prediction.fromJson(p)).toList();
+        return (data['predictions'] as List)
+            .map((p) => Prediction.fromJson(p))
+            .toList();
       }
     } catch (_) {}
     return [];
   }
 
   Future<PlaceDetails> getPlaceDetails(String placeId, String sessionToken) async {
-    final uri = Uri.parse('$_baseUrl/details/json?place_id=$placeId&key=$apiKey&sessiontoken=$sessionToken&fields=geometry,formatted_address');
+    final uri = Uri.parse(
+        '$_baseUrl/details/json?place_id=$placeId&key=$apiKey&sessiontoken=$sessionToken&fields=geometry,formatted_address');
     final response = await http.get(uri);
     final data = json.decode(response.body);
     return PlaceDetails.fromJson(data['result']);
-  }
-
-  Future<String> getAddressFromLatLng(LatLng pos) async {
-    final uri = Uri.parse('https://maps.googleapis.com/maps/api/geocode/json?latlng=${pos.latitude},${pos.longitude}&key=$apiKey');
-    final response = await http.get(uri);
-    final data = json.decode(response.body);
-    if (data['status'] == 'OK' && data['results'].isNotEmpty) {
-      return data['results'][0]['formatted_address'];
-    }
-    return "Unknown Location";
   }
 }
 
@@ -94,6 +94,7 @@ class _LocationScreenState extends State<LocationScreen> {
   List<Prediction> _predictions = [];
   String _sessionToken = const Uuid().v4();
   bool _isLoading = false;
+  bool _isLocationSelected = false;
   Timer? _debounceTimer;
 
   @override
@@ -104,6 +105,11 @@ class _LocationScreenState extends State<LocationScreen> {
 
   void _onSearchChanged(String value) {
     _debounceTimer?.cancel();
+
+    if (_isLocationSelected) {
+      setState(() => _isLocationSelected = false);
+    }
+
     if (value.isEmpty) {
       setState(() { _predictions = []; _isLoading = false; });
       return;
@@ -117,35 +123,45 @@ class _LocationScreenState extends State<LocationScreen> {
     _debounceTimer = Timer(const Duration(milliseconds: 500), () async {
       final results = await _mapsService.getAutocomplete(value, _sessionToken);
       if (mounted) {
-        setState(() { _predictions = results; _isLoading = false; });
+        setState(() {
+          _predictions = results;
+          _isLoading = false;
+        });
       }
     });
   }
 
   Future<void> _onPlaceSelected(Prediction prediction) async {
-    FocusScope.of(context).unfocus(); // Close keyboard
+    FocusScope.of(context).unfocus();
     setState(() => _isLoading = true);
+
     final details = await _mapsService.getPlaceDetails(prediction.placeId!, _sessionToken);
+
     setState(() {
       _currentPosition = details.location;
       _searchController.text = prediction.description ?? '';
       _predictions = [];
       _isLoading = false;
+      _isLocationSelected = true;
     });
-    _mapController?.animateCamera(CameraUpdate.newLatLngZoom(_currentPosition, 16));
+
+    _mapController?.animateCamera(
+      CameraUpdate.newLatLngZoom(_currentPosition, 16),
+    );
   }
 
-  void _confirmLocation() async {
-    setState(() => _isLoading = true);
-    String address = _searchController.text;
-    if (address.isEmpty) {
-      address = await _mapsService.getAddressFromLatLng(_currentPosition);
-    }
-    Navigator.pop(context, {
+  void _confirmLocation() {
+    final locationData = {
       'latitude': _currentPosition.latitude,
       'longitude': _currentPosition.longitude,
-      'address': address,
-    });
+      'address': _searchController.text,
+    };
+
+    // Get.offAllNamed(AppRoutes.bottomNav, arguments: locationData);
+
+    Get.toNamed(AppRoutes.bottomNav);
+
+
   }
 
   @override
@@ -155,7 +171,6 @@ class _LocationScreenState extends State<LocationScreen> {
       body: Stack(
         children: [
           _buildMap(),
-          _buildMarker(),
           _buildBackButton(),
           _buildBottomPanel(),
         ],
@@ -166,21 +181,22 @@ class _LocationScreenState extends State<LocationScreen> {
   Widget _buildMap() {
     return Positioned.fill(
       child: GoogleMap(
-        initialCameraPosition: CameraPosition(target: _currentPosition, zoom: 14),
+        initialCameraPosition: CameraPosition(target: _currentPosition, zoom: 12),
         onMapCreated: (c) => _mapController = c,
-        onCameraMove: (pos) => _currentPosition = pos.target,
+        scrollGesturesEnabled: false,
+        zoomGesturesEnabled: true,
+        rotateGesturesEnabled: false,
+        tiltGesturesEnabled: false,
         zoomControlsEnabled: false,
         myLocationButtonEnabled: false,
-        padding: const EdgeInsets.only(bottom: 300),
-      ),
-    );
-  }
-
-  Widget _buildMarker() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 35),
-        child: SvgPicture.asset(Assets.icons.mark, height: 45),
+        markers: _isLocationSelected
+            ? {
+          Marker(
+            markerId: const MarkerId('selected_location'),
+            position: _currentPosition,
+          )
+        }
+            : {},
       ),
     );
   }
@@ -217,25 +233,39 @@ class _LocationScreenState extends State<LocationScreen> {
               controller: _searchController,
               onChanged: _onSearchChanged,
               decoration: InputDecoration(
-                hintText: 'Search location...',
+                hintText: 'Search any location globally...',
                 prefixIcon: const Icon(Icons.search, color: Colors.grey),
                 suffixIcon: _searchController.text.isNotEmpty
                     ? IconButton(
                   icon: const Icon(Icons.cancel, color: Colors.grey, size: 20),
                   onPressed: () {
                     _searchController.clear();
-                    setState(() { _predictions = []; _isLoading = false; });
+                    setState(() {
+                      _predictions = [];
+                      _isLoading = false;
+                      _isLocationSelected = false;
+                    });
                   },
                 )
-                    : (_isLoading ? const Padding(
+                    : (_isLoading
+                    ? const Padding(
                   padding: EdgeInsets.all(12.0),
-                  child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
-                ) : null),
+                  child: SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                )
+                    : null),
                 filled: true,
                 fillColor: Colors.grey[100],
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
+                ),
               ),
             ),
+
             AnimatedSwitcher(
               duration: const Duration(milliseconds: 250),
               child: _predictions.isNotEmpty
@@ -247,18 +277,31 @@ class _LocationScreenState extends State<LocationScreen> {
                   itemCount: _predictions.length,
                   separatorBuilder: (_, __) => const Divider(height: 1),
                   itemBuilder: (context, i) => ListTile(
-                    leading: const Icon(Icons.location_on_outlined, color: AppColors.red500, size: 20),
-                    title: Text(_predictions[i].description ?? '', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14)),
+                    leading: const Icon(
+                      Icons.location_on_outlined,
+                      color: AppColors.red500,
+                      size: 20,
+                    ),
+                    title: Text(
+                      _predictions[i].description ?? '',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 14),
+                    ),
                     onTap: () => _onPlaceSelected(_predictions[i]),
                   ),
                 ),
               )
                   : const SizedBox.shrink(),
             ),
+
             const SizedBox(height: 20),
+
             CustomButton(
               text: 'Confirm Location',
-              onPressed: _isLoading ? null : _confirmLocation,
+              onPressed: (_isLocationSelected && !_isLoading)
+                  ? _confirmLocation
+                  : null,
             ),
             const SizedBox(height: 10),
           ],

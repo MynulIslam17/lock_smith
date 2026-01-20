@@ -15,9 +15,23 @@ abstract class AppRoutes {
 
 
 
+  ///==================nav====================
+
+  static const bottomNav="/bottomNav";
+
 
   ///home==================================
   static const home="/home";
+
+  /// my job======================
+  static const jobDetails="/jobDetails";
+  static const inProgressJobDetails="/inProgressJobDetails";
+
+
+
+
+
+
 
 
 

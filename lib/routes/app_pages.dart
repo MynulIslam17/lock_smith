@@ -7,9 +7,12 @@ import 'package:lock_smith_car_service/presentation/pages/auth/pin_code_screen.d
 import 'package:lock_smith_car_service/presentation/pages/auth/reset_password_screen.dart';
 import 'package:lock_smith_car_service/presentation/pages/auth/signup_screen.dart';
 import 'package:lock_smith_car_service/presentation/pages/home/home_screen.dart';
+import 'package:lock_smith_car_service/presentation/pages/job/in_progress_job_details.dart';
+import 'package:lock_smith_car_service/presentation/pages/job/job_details_screen.dart';
 import 'package:lock_smith_car_service/presentation/pages/splash/splash_screen.dart';
 
 import 'package:get/get.dart';
+import 'package:lock_smith_car_service/presentation/widgets/common/main_bottom_nav.dart';
 
 import 'app_routes.dart';
 
@@ -33,6 +36,13 @@ abstract class AppPages {
     GetPage(name: AppRoutes.location, page:()=> LocationScreen()),
 
 
+
+    ///====bottomNav
+    GetPage(name: AppRoutes.bottomNav, page:()=>MainBottomNav()),
+
+    /// MyJobs
+    GetPage(name: AppRoutes.jobDetails, page:()=>JobDetailsScreen()),
+    GetPage(name: AppRoutes.inProgressJobDetails, page:()=>InProgressJobDetails()),
 
 
   ];
