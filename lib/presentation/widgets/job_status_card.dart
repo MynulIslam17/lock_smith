@@ -12,11 +12,14 @@ class JobStatusCard extends StatelessWidget {
     super.key,
     required this.status,
     required this.onTap,
+     this.btnText="View Details",
+
 
   });
 
   final jobStatus status;
   final VoidCallback onTap;
+  final String ? btnText;
 
   @override
   Widget build(BuildContext context) {
@@ -191,7 +194,7 @@ class JobStatusCard extends StatelessWidget {
               width: double.infinity,
               child: CustomButton(
                 backgroundColor: status==jobStatus.completed ? AppColors.green500 : AppColors.red500,
-                text: "View Details",
+                text: btnText,
                 height: 48,
                 borderRadius: 8,
                 onPressed:onTap,

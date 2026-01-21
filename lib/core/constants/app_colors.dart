@@ -34,7 +34,7 @@ class AppColors {
   static const Color red200 = Color(0xFFEE9A9A);
   static const Color red300 = Color(0xFFE76C6C);
   static const Color red400 = Color(0xFFE25050);
-  static const Color red500 = Color(0xFFDB2424);
+  static const Color red500 = Color(0xffA50015);   //0xFFDB2424
   static const Color red600 = Color(0xFFC72121);
   static const Color red700 = Color(0xFF9B1A1A);
   static const Color red800 = Color(0xFF781414);

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/constants/app_colors.dart';
+
 class CustomButton extends StatelessWidget {
   final Widget? child;         // Pass any widget (Text, Row, Icon, Loader)
   final String? text;          // Optional: convenience string
@@ -36,7 +38,7 @@ class CustomButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: (isLoading || onPressed == null) ? null : onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: backgroundColor ?? const Color(0xFFDB2424),
+          backgroundColor: backgroundColor ?? AppColors.red500,
           foregroundColor: textColor ?? Colors.white,
           elevation: 0,
           disabledBackgroundColor: (backgroundColor ?? const Color(0xFFDB2424)).withOpacity(0.6),

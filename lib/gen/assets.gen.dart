@@ -33,6 +33,9 @@ class $AssetsIconsGen {
   /// File path: assets/icons/Search.svg
   String get search => 'assets/icons/Search.svg';
 
+  /// File path: assets/icons/arrow.svg
+  String get arrow => 'assets/icons/arrow.svg';
+
   /// File path: assets/icons/bag.svg
   String get bag => 'assets/icons/bag.svg';
 
@@ -69,11 +72,23 @@ class $AssetsIconsGen {
   /// File path: assets/icons/logo.svg
   String get logo => 'assets/icons/logo.svg';
 
+  /// File path: assets/icons/logout.svg
+  String get logout => 'assets/icons/logout.svg';
+
   /// File path: assets/icons/mark.svg
   String get mark => 'assets/icons/mark.svg';
 
+  /// File path: assets/icons/paper.svg
+  String get paper => 'assets/icons/paper.svg';
+
+  /// File path: assets/icons/pen.svg
+  String get pen => 'assets/icons/pen.svg';
+
   /// File path: assets/icons/profile.png
   AssetGenImage get profile => const AssetGenImage('assets/icons/profile.png');
+
+  /// File path: assets/icons/settings.svg
+  String get settings => 'assets/icons/settings.svg';
 
   /// File path: assets/icons/user.svg
   String get user => 'assets/icons/user.svg';
@@ -89,6 +104,7 @@ class $AssetsIconsGen {
     icon,
     locationCheck,
     search,
+    arrow,
     bag,
     bell,
     calander,
@@ -101,8 +117,12 @@ class $AssetsIconsGen {
     key,
     lock,
     logo,
+    logout,
     mark,
+    paper,
+    pen,
     profile,
+    settings,
     user,
     vrn,
     work,

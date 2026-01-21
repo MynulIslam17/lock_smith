@@ -50,11 +50,14 @@ class CustomDropdown<T> extends StatelessWidget {
           items: items,
           onChanged: onChanged,
           validator: validator,
+          isExpanded: true,
           autovalidateMode: AutovalidateMode.onUserInteraction,
           icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.grey, size: 20),
           style: TextStyle(
             color: Colors.black,
             fontSize: fontSize ?? 14,
+            overflow: TextOverflow.ellipsis,
+
           ),
           decoration: InputDecoration(
             contentPadding: const EdgeInsets.symmetric(
@@ -75,6 +78,7 @@ class CustomDropdown<T> extends StatelessWidget {
             hintStyle: TextStyle(
               color: const Color(0xFF999999),
               fontSize: fontSize ?? 14,
+
             ),
 
             // --- Border logic matching CustomTextField exactly ---

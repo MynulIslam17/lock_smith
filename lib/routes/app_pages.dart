@@ -1,4 +1,8 @@
 
+import 'package:lock_smith_car_service/presentation/pages/about/about_screen.dart';
+import 'package:lock_smith_car_service/presentation/pages/about/privacy_screen.dart';
+import 'package:lock_smith_car_service/presentation/pages/about/supprt_screen.dart';
+import 'package:lock_smith_car_service/presentation/pages/about/terms_screen.dart';
 import 'package:lock_smith_car_service/presentation/pages/auth/forget_pass.dart';
 import 'package:lock_smith_car_service/presentation/pages/auth/location_screen.dart';
 import 'package:lock_smith_car_service/presentation/pages/auth/login_screen.dart';
@@ -9,6 +13,11 @@ import 'package:lock_smith_car_service/presentation/pages/auth/signup_screen.dar
 import 'package:lock_smith_car_service/presentation/pages/home/home_screen.dart';
 import 'package:lock_smith_car_service/presentation/pages/job/in_progress_job_details.dart';
 import 'package:lock_smith_car_service/presentation/pages/job/job_details_screen.dart';
+import 'package:lock_smith_car_service/presentation/pages/profile/change_password_screen.dart';
+import 'package:lock_smith_car_service/presentation/pages/profile/job_invoice_screen.dart';
+import 'package:lock_smith_car_service/presentation/pages/profile/job_payment_history_scren.dart';
+import 'package:lock_smith_car_service/presentation/pages/profile/personal_information.dart';
+import 'package:lock_smith_car_service/presentation/pages/profile/settings_screen.dart';
 import 'package:lock_smith_car_service/presentation/pages/splash/splash_screen.dart';
 
 import 'package:get/get.dart';
@@ -43,6 +52,24 @@ abstract class AppPages {
     /// MyJobs
     GetPage(name: AppRoutes.jobDetails, page:()=>JobDetailsScreen()),
     GetPage(name: AppRoutes.inProgressJobDetails, page:()=>InProgressJobDetails()),
+
+
+    //// profile
+
+    GetPage(name: AppRoutes.personalInfo, page:()=>PersonalInformation()),
+    GetPage(name: AppRoutes.settingScreen, page:()=>SettingsScreen()),
+    GetPage(name: AppRoutes.changePass, page:()=>ChangePasswordScreen()),
+
+
+    /// about app=============
+
+
+    GetPage(name: AppRoutes.privacy, page:()=>PrivacyScreen()),
+    GetPage(name: AppRoutes.terms, page:()=>TermsScreen()),
+    GetPage(name: AppRoutes.aboutUs, page:()=>AboutScreen()),
+    GetPage(name: AppRoutes.support, page:()=>SupportScreen()),
+    GetPage(name: AppRoutes.jobPaymentHistory, page:()=>JobPaymentHistoryScren()),
+    GetPage(name: AppRoutes.jobInvoice, page:()=>JobInvoiceScreen()),
 
 
   ];

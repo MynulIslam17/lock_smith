@@ -1,9 +1,12 @@
+import 'dart:io';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 
 class CustomCachedImage extends StatelessWidget {
-  final String imageUrl;
+  final String? imageUrl;   // ← For network or assets
+  final File? imageFile;    // ← For picked/local files
   final double? height;
   final double? width;
   final double borderRadius;
@@ -12,7 +15,8 @@ class CustomCachedImage extends StatelessWidget {
 
   const CustomCachedImage({
     super.key,
-    required this.imageUrl,
+    this.imageUrl,      // Optional
+    this.imageFile,     // Optional
     this.height,
     this.width,
     this.borderRadius = 12.0,
@@ -22,22 +26,36 @@ class CustomCachedImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Determine if the string is a local asset or a network URL
-    final bool isAsset = imageUrl.startsWith('assets/');
+
+    /// check if upload file
+    if (imageFile != null) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(isCircle ? 1000 : borderRadius),
+        child: Image.file(
+          imageFile!,
+          height: height,
+          width: width,
+          fit: fit,
+          errorBuilder: (context, error, stackTrace) => _buildErrorWidget(),
+        ),
+      );
+    }
+
+    /// Handle asset or network
+    final bool isAsset = imageUrl?.startsWith('assets/') == true;
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(isCircle ? 1000 : borderRadius),
       child: isAsset
           ? Image.asset(
-        imageUrl,
+        imageUrl!,
         height: height,
         width: width,
         fit: fit,
-        // Error handling for assets (e.g., file not found)
         errorBuilder: (context, error, stackTrace) => _buildErrorWidget(),
       )
           : CachedNetworkImage(
-        imageUrl: imageUrl,
+        imageUrl: imageUrl ?? '',
         height: height,
         width: width,
         fit: fit,
@@ -46,7 +64,6 @@ class CustomCachedImage extends StatelessWidget {
       ),
     );
   }
-
   // Helper for Shimmer placeholder
   Widget _buildPlaceholder() {
     return Shimmer.fromColors(

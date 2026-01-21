@@ -72,7 +72,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   style: OutlinedButton.styleFrom(
                     shape: const CircleBorder(),
                     padding: const EdgeInsets.all(16),
-                    side: const BorderSide(color: Colors.red, width: 1),
+                    side: const BorderSide(color: AppColors.red500, width: 1),
                   ),
                   child: const Icon(Icons.notifications, color: Colors.red, size: 25),
                 ),

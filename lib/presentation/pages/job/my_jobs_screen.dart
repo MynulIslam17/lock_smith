@@ -46,36 +46,46 @@ class _MyJobsScreenState extends State<MyJobsScreen>    with TickerProviderState
     return Scaffold(
 
       backgroundColor: Colors.white,
-      body: NestedScrollView(
-        headerSliverBuilder: (context, innerBoxIsScrolled) {
-          return [
-            SliverAppBar(
-              title: Text('My Jobs'),
-              pinned: true,
-              floating: true,
-              snap: false,
-              centerTitle: true,
-              surfaceTintColor: Colors.transparent,
-              backgroundColor: Colors.white,
-              forceElevated: innerBoxIsScrolled,
-              bottom: PreferredSize(
-                preferredSize: Size.fromHeight(55),
-                child: CustomPillTabBar(tabController: _tabController),
+      body: SafeArea(
+        child: NestedScrollView(
+          headerSliverBuilder: (context, innerBoxIsScrolled) {
+            return [
+              // Collapsing App Bar (title only, no tab bar)
+              SliverAppBar(
+                title: Text('My Jobs'),
+                centerTitle: true,
+                pinned: false, // allows it to scroll away
+                floating: true,
+                snap: false,
+                backgroundColor: Colors.white,
+                surfaceTintColor: Colors.transparent,
+                expandedHeight: 60, // optional: give some height for better collapse
               ),
-            ),
-          ];
-        },
-        body: TabBarView(
-          controller: _tabController,
-          children: [
-
-            _buildJobList(6, jobStatus.reqPending,"Total Req Pending"),
-            _buildJobList(4, jobStatus.inProgress,"Total In progress"),
-            _buildJobList(6, jobStatus.completed,"Total Completed"),
-            _buildJobList(2, jobStatus.incompleted,"Total Incomplete"),
-            _buildJobList(1, jobStatus.rejected,"Total Req Rejected"),
-
-          ],
+        
+              // Pinned TabBar as a separate sliver
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: _SliverTabBarDelegate(
+                  child: Container(
+                    color: Colors.white,
+                    child: CustomPillTabBar(tabController: _tabController),
+                  ),
+                ),
+              ),
+            ];
+          },
+          body: TabBarView(
+            controller: _tabController,
+            children: [
+        
+              _buildJobList(6, jobStatus.reqPending,"Total Req Pending"),
+              _buildJobList(4, jobStatus.inProgress,"Total In progress"),
+              _buildJobList(6, jobStatus.completed,"Total Completed"),
+              _buildJobList(2, jobStatus.incompleted,"Total Incomplete"),
+              _buildJobList(1, jobStatus.rejected,"Total Req Rejected"),
+        
+            ],
+          ),
         ),
       ),
     );
@@ -157,3 +167,28 @@ class _MyJobsScreenState extends State<MyJobsScreen>    with TickerProviderState
 
 }
 
+class _SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+  final Widget child;
+  final double height;
+
+  _SliverTabBarDelegate({
+    required this.child,
+    this.height = 55,
+  });
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+    return SizedBox.expand(child: child);
+  }
+
+  @override
+  double get maxExtent => height;
+
+  @override
+  double get minExtent => height;
+
+  @override
+  bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) {
+    return false;
+  }
+}

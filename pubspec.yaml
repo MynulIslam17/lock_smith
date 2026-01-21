@@ -29,6 +29,7 @@ dependencies:
   tab_indicator_styler: ^2.0.0
 
   dotted_border: ^2.1.0
+  country_picker: ^2.0.24
 
 
 

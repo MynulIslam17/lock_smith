@@ -37,59 +37,53 @@ class _MainBottomNavState extends State<MainBottomNav> {
       backgroundColor: Colors.white,
       body: _screens[_bottomNavIndex],
       bottomNavigationBar: AnimatedBottomNavigationBar.builder(
-        itemCount: _screens.length,
-        height: 80,
-        tabBuilder: (int index, bool isActive) {
-          return Padding(
-            padding: const EdgeInsets.only(top: 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                // 1. ICON SECTION
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 300),
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: isActive ? Colors.white : Colors.transparent,
-                    shape: BoxShape.circle,
-                  ),
+      itemCount: _screens.length,
 
-                  transform: Matrix4.translationValues(0, isActive ? -7 : 0, 0),
-                  child: SvgPicture.asset(
-                    navItems[index]['icon']!,
-                    height: 27,
-                    colorFilter: ColorFilter.mode(
-                      isActive ? Colors.red : Colors.white,
-                      BlendMode.srcIn,
-                    ),
-                  ),
+      height: 68,
+      tabBuilder: (int index, bool isActive) {
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            // Icon in a small circle
+            Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: isActive ? Colors.white : Colors.transparent,
+                shape: BoxShape.circle,
+              ),
+              child: SvgPicture.asset(
+                navItems[index]['icon']!,
+                height: 19,
+                colorFilter: ColorFilter.mode(
+                  isActive ? AppColors.red500 : Colors.white.withOpacity(0.8),
+                  BlendMode.srcIn,
                 ),
-
-                // 2. LABEL SECTION
-
-                Transform.translate(
-                  offset: const Offset(0, -5),
-                  child: Text(
-                    navItems[index]['label']!,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 11,
-                      fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
-          );
-        },
-        backgroundColor: AppColors.red500,
-        activeIndex: _bottomNavIndex,
-        gapLocation: GapLocation.none,
-        leftCornerRadius: 40,
-        rightCornerRadius: 40,
-        onTap: (index) => setState(() => _bottomNavIndex = index),
-      ),
+            const SizedBox(height: 5), // small gap
+            // Label
+            Text(
+              navItems[index]['label']!,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 10,
+                fontWeight: isActive ? FontWeight.w600 : FontWeight.normal,
+                height: 1.0,
+              ),
+            ),
+            const SizedBox(height: 4),
+          ],
+        );
+      },
+      backgroundColor: AppColors.red500,
+      activeIndex: _bottomNavIndex,
+      gapLocation: GapLocation.none,
+      leftCornerRadius: 32,
+      rightCornerRadius: 32,
+      //notchSmoothness: NotchSmoothness.smoothEdge,
+      onTap: (index) => setState(() => _bottomNavIndex = index),
+    ),
     );
   }
 }

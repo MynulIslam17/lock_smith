@@ -30,7 +30,7 @@ class _InProgressJobDetailsState extends State<InProgressJobDetails> {
     "Unable to Complete (Main Dealer)",
     "Unable to Complete(Don't have tools/equipment)",
     "Unable to Complete (Electrical fault)",
-    "Others",
+    "Other",
   ];
 
   List<String> _imageTitle = [

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/constants/app_colors.dart';
+
 class CustomPillTabBar extends StatefulWidget {
   final TabController tabController;
 
@@ -60,7 +62,7 @@ class _CustomPillTabBarState extends State<CustomPillTabBar> {
                 margin: const EdgeInsets.only(right: 8),
                 padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 20),
                 decoration: BoxDecoration(
-                  color: isSelected ? Colors.red : Colors.white,
+                  color: isSelected ? AppColors.red500 : Colors.white,
                   border: Border.all(color: Colors.red, width: 1),
                   borderRadius: const BorderRadius.only(
                     topLeft: Radius.circular(12),
