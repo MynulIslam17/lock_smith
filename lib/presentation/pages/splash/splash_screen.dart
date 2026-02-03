@@ -32,7 +32,7 @@ class _SplashScreenState extends State<SplashScreen> {
     await Future.delayed(Duration(seconds: 4));
 
 
-    Get.offNamed(AppRoutes.bottomNav);
+    Get.offNamed(AppRoutes.signup);
 
 
 
@@ -42,7 +42,7 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.red500,
+      backgroundColor: Color(0xffDB2424),
 
       body: Center(child: Assets.gifs.key.image(width: 310, height: 200)),
     );

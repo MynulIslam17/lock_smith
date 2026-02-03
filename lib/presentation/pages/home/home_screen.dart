@@ -74,7 +74,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     padding: const EdgeInsets.all(16),
                     side: const BorderSide(color: AppColors.red500, width: 1),
                   ),
-                  child: const Icon(Icons.notifications, color: Colors.red, size: 25),
+                  child: const Icon(Icons.notifications, color: AppColors.red500
+                      , size: 25),
                 ),
                 const SizedBox(width: 20),
                 Padding(

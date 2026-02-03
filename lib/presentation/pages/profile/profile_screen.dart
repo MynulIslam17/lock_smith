@@ -106,86 +106,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     trailing: SvgPicture.asset("assets/icons/arrow.svg"),
                     onTap: () {
+                      
                       if (item['title'] == "Logout" && index == 3) {
-                        showDialog(
-                          context: context,
-                          builder: (context) {
-                            return Dialog(
+                        _logoutDialog(context);
 
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-                              backgroundColor: Colors.white,
-                              child: Padding(
-                                padding: const EdgeInsets.all(24.0),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    // Title: Logout
-                                    Text(
-                                      "Logout",
-                                      style: AppTextStyle.sub_h1_24(),
-                                    ),
-                                    const SizedBox(height: 12),
-
-                                    // Subtitle: Are you sure...
-                                    Text(
-                                      "Are You Sure You Want To Logout ?",
-                                      style: AppTextStyle.body_2_14(color: AppColors.black500),
-                                    ),
-
-                                    const SizedBox(height: 32),
-
-
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.end,
-                                      children: [
-
-                                        SizedBox(
-                                          width: 80,
-                                          child: OutlinedButton(
-                                            onPressed: () => Get.back(),
-                                            style: OutlinedButton.styleFrom(
-                                              padding: const EdgeInsets.symmetric(vertical: 8),
-                                              side: const BorderSide(color: Colors.black54, width: 1),
-                                              shape: const StadiumBorder(), // Perfectly rounded pill
-                                            ),
-                                            child: Text(
-                                              "No",
-                                              style: AppTextStyle.body_1_16(color: Colors.black87),
-                                            ),
-                                          ),
-                                        ),
-
-                                        const SizedBox(width: 12),
-
-                                        // "Yes" Button - Solid red pill
-                                        SizedBox(
-                                          width: 80,
-                                          child: ElevatedButton(
-                                            onPressed: () {
-                                              Get.offAllNamed(AppRoutes.login);
-                                            },
-                                            style: ElevatedButton.styleFrom(
-                                              backgroundColor: const Color(0xFFE32626), // Specific Red from image
-                                              foregroundColor: Colors.white,
-                                              padding: const EdgeInsets.symmetric(vertical: 8),
-                                              elevation: 0,
-                                              shape: const StadiumBorder(),
-                                            ),
-                                            child: Text(
-                                              "Yes",
-                                              style: AppTextStyle.body_1_16(color: Colors.white),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
-                        );
                       } else {
                         // Navigate to other screens
 
@@ -207,4 +131,104 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
     );
   }
+
+
+
+
+  void _logoutDialog(BuildContext context)async{
+
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return Dialog(
+
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+          backgroundColor: Colors.white,
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Title: Logout
+                Text(
+                  "Logout",
+                  style: AppTextStyle.sub_h1_24(),
+                ),
+                const SizedBox(height: 12),
+
+                // Subtitle: Are you sure...
+                Text(
+                  "Are You Sure You Want To Logout ?",
+                  style: AppTextStyle.body_2_14(color: AppColors.black500),
+                ),
+
+                const SizedBox(height: 32),
+
+
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+
+                    SizedBox(
+                      width: 80,
+                      child: OutlinedButton(
+                        onPressed: () => Get.back(),
+                        style: OutlinedButton.styleFrom(
+                          
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          side: const BorderSide(color: Colors.black54, width: 1),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8)
+                          )
+                        ),
+                        child: Text(
+                          "No",
+                          style: AppTextStyle.body_1_16(color: Colors.black87),
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(width: 12),
+
+                    // "Yes" Button - Solid red pill
+                    SizedBox(
+                      width: 80,
+                      child: ElevatedButton(
+                        onPressed: () {
+                          Get.offAllNamed(AppRoutes.login);
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.red500, // Specific Red from image
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          elevation: 0,
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8)
+                            )
+                        ),
+                        child: Text(
+                          "Yes",
+                          style: AppTextStyle.body_1_16(color: Colors.white),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+
+
+  }
+
+
+
+
+
 }
