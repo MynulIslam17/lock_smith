@@ -6,6 +6,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
  import 'package:get/get.dart';
 import 'package:lock_smith_car_service/core/constants/app_text_style.dart';
+import 'package:lock_smith_car_service/presentation/bindings/app_bindings.dart';
 import 'package:lock_smith_car_service/routes/app_pages.dart';
 
 
@@ -52,6 +53,7 @@ import 'core/constants/app_colors.dart'; // Make sure this is added in pubspec.y
        ),
        initialRoute: AppPages.initialRoutes,
        getPages:AppPages.pages,
+       initialBinding: AppBindings(),
 
       );
      },

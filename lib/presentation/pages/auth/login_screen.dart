@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:lock_smith_car_service/core/constants/app_url.dart';
+import 'package:lock_smith_car_service/presentation/controllers/common_controller/post_controller.dart';
 import 'package:lock_smith_car_service/presentation/widgets/custom_rich_text.dart';
 import 'package:lock_smith_car_service/routes/app_routes.dart';
 import '../../../core/constants/app_colors.dart';
@@ -18,6 +20,15 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
+  
+  
+  final postController=Get.find<BasePostController>();
+
+
+  final emailTEController=TextEditingController();
+  final passwordTEController=TextEditingController();
+
+  
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -48,6 +59,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         Text("Email Address", style: AppTextStyle.body_1_16()),
                         const SizedBox(height: 8),
                         CustomTextField(
+                          controller: emailTEController,
                           hintText: "Enter Email",
                           borderRadius: 7,
                           prefixIcon: SvgPicture.asset(Assets.icons.icon),
@@ -59,6 +71,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         Text("Password", style: AppTextStyle.body_1_16()),
                         const SizedBox(height: 8),
                         CustomTextField(
+                          controller: passwordTEController,
                           hintText: "Password",
                           borderRadius: 7,
                           prefixIcon: SvgPicture.asset(Assets.icons.lock),
@@ -88,8 +101,21 @@ class _LoginScreenState extends State<LoginScreen> {
 
                         CustomButton(
                           text: "Sign In",
-                          onPressed: () {
+                          onPressed: ()async {
                             // Login logic
+                            
+                            bool success=await postController.postData(url: AppUrl.login, body: {
+                              "email":emailTEController.text,
+                               "password": passwordTEController.text
+                            });
+
+                            if(!success){
+                              print("${postController.errorMessage}");
+
+                            }
+                            print(success);
+                            
+                            
                           },
                         ),
 
@@ -135,6 +161,11 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
   }
+  
+  
+  
+  
+  
 
 
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lock_smith_car_service/core/constants/app_colors.dart';
 
 class CustomTextField extends StatefulWidget {
+  final AutovalidateMode ? autoValidateMode;
   final TextEditingController? controller;
   final TextInputType? keyboardType;
   final bool isObscureText;
@@ -57,6 +58,8 @@ class CustomTextField extends StatefulWidget {
     this.titleStyle,
     this.focusNode,
     this.errorText,
+    this.autoValidateMode,
+
   });
 
   @override
@@ -107,7 +110,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
           controller: widget.controller,
           keyboardType: widget.keyboardType,
           obscuringCharacter: widget.obscuringCharacter,
-          autovalidateMode: AutovalidateMode.onUserInteraction,
+          autovalidateMode: widget.autoValidateMode ?? AutovalidateMode.disabled,
           maxLines: widget.maxLine ?? 1,
           textInputAction: widget.textInputAction,
           validator: widget.validator,
