@@ -85,7 +85,7 @@ String? validatePassword(String? value) {
   }
 
   if (value.length < 6) {
-    return "Password must be at least 8 characters";
+    return "Password must be at least 6 characters";
   }
 
   // if (!value.contains(RegExp(r'[A-Z]'))) {
@@ -112,6 +112,7 @@ String? validatePasswordSimple(String? value, {int minLength = 6}) {
   if (value == null || value.isEmpty) {
     return "Password is required";
   }
+
 
   if (value.length < minLength) {
     return "Password must be at least $minLength characters";

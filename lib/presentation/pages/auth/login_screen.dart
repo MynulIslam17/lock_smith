@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:lock_smith_car_service/core/constants/app_url.dart';
+import 'package:lock_smith_car_service/core/utils/show_snackbar.dart';
 import 'package:lock_smith_car_service/presentation/controllers/common_controller/post_controller.dart';
 import 'package:lock_smith_car_service/presentation/widgets/custom_rich_text.dart';
 import 'package:lock_smith_car_service/routes/app_routes.dart';
@@ -22,7 +23,7 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   
   
-  final postController=Get.find<BasePostController>();
+  final loginController=Get.find<BasePostController>();
 
 
   final emailTEController=TextEditingController();
@@ -99,25 +100,14 @@ class _LoginScreenState extends State<LoginScreen> {
 
                         const SizedBox(height: 40),
 
-                        CustomButton(
-                          text: "Sign In",
-                          onPressed: ()async {
-                            // Login logic
-                            
-                            bool success=await postController.postData(url: AppUrl.login, body: {
-                              "email":emailTEController.text,
-                               "password": passwordTEController.text
-                            });
+                        GetBuilder<BasePostController>(builder: (controller){
 
-                            if(!success){
-                              print("${postController.errorMessage}");
-
-                            }
-                            print(success);
-                            
-                            
-                          },
-                        ),
+                          return CustomButton(
+                              isLoading: controller.isLoading,
+                              text: "Sign In",
+                              onPressed:_signInHandler
+                          );
+                        }),
 
                         const SizedBox(height: 24),
 
@@ -161,7 +151,36 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
   }
-  
+
+
+  /// login handler============================
+
+  void _signInHandler() async{
+
+
+    Map<String,dynamic>body={
+
+      "email" : emailTEController.text,
+      "password": passwordTEController.text
+
+    };
+
+    bool result =await loginController.postData(url: AppUrl.login, body: body);
+
+    if(!result){
+
+      SnackbarService.error(loginController.errorMessage ?? "Something went Wrong");
+
+
+
+    }
+
+
+  }
+
+
+
+
   
   
   

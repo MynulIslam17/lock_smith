@@ -1,12 +1,18 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
+import 'package:get/get_instance/src/extension_instance.dart';
 import 'package:get/get_navigation/src/extension_navigation.dart';
+import 'package:lock_smith_car_service/core/utils/validators.dart';
 import 'package:lock_smith_car_service/presentation/widgets/custom_text_field.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_text_style.dart';
+import '../../../core/constants/app_url.dart';
+import '../../../core/utils/show_snackbar.dart';
 import '../../../routes/app_routes.dart';
+import '../../controllers/common_controller/post_controller.dart';
 import '../../widgets/custom_button.dart';
 import '../../widgets/tittle_subtitle.dart';
 
@@ -18,6 +24,34 @@ class ResetPasswordScreen extends StatefulWidget {
 }
 
 class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
+
+
+
+  String? tempToken;
+
+  final  resetController=Get.find<BasePostController>();
+  final  _formKey=GlobalKey<FormState>();
+
+
+
+  final passTEController=TextEditingController();
+  final confirmPassTEController=TextEditingController();
+
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+
+
+    final args = Get.arguments;
+    if (args != null && args is Map<String, dynamic>) {
+      tempToken = args["tempToken"] as String?;
+    }
+
+  }
+
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -28,53 +62,61 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: constraint.maxHeight),
               child: IntrinsicHeight(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
 
-                    buildTitleSubTitle("Reset Password", "Enter a new password"),
+                      buildTitleSubTitle("Reset Password", "Enter a new password"),
 
-                    const SizedBox(height: 32,),
-
-
-                     CustomTextField(
-                     title: "New Password",
-                     hintText: "Enter password",
-                       isPassword: true,
-                       isObscureText: true,
-                       borderColor: Colors.black,
-
-                     ),
-
-                    const SizedBox(height: 32,),
-
-                    CustomTextField(
-                      title: "Confirm Password",
-                      hintText: "Confirm Password",
-                      isPassword: true,
-                      isObscureText: true,
-                      borderColor: Colors.black,
-
-                    ),
+                      const SizedBox(height: 32,),
 
 
+                       CustomTextField(
+                         controller: passTEController,
+                       title: "New Password",
+                       hintText: "Enter password",
+                         isPassword: true,
+                         isObscureText: true,
+                         borderColor: Colors.black,
+                         validator: (value)=>validateConfirmPassword(value, confirmPassTEController.text),
 
-                    const SizedBox(height: 32,),
+                       ),
 
-                    CustomButton(
-                      text: "Send OTP",
-                      onPressed: () {
-                        /// Login logic
+                      const SizedBox(height: 32,),
 
-                        _bottomSheet();
+                      CustomTextField(
+                        controller: confirmPassTEController,
+                        title: "Confirm Password",
+                        hintText: "Confirm Password",
+                        isPassword: true,
+                        isObscureText: true,
+                        borderColor: Colors.black,
+                        validator: (value)=>validateConfirmPassword(value, confirmPassTEController.text)
 
-                      },
-                    ),
+                      ),
 
 
 
-                  ],
+                      const SizedBox(height: 32,),
+
+                     GetBuilder<BasePostController>(
+                         builder: (controller){
+
+                           return   CustomButton(
+                             isLoading: resetController.isLoading,
+                             text: "Reset Password",
+                             onPressed: _resetHandler,
+                           );
+
+                         })
+
+
+
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -168,12 +210,20 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                   ),
                   const SizedBox(height: 32),
 
-                  CustomButton(
-                    text: "Back to login",
-                    onPressed: () {
-                      Get.back(); // Use Get.back() if using GetX
-                    },
-                  ),
+
+                   CustomButton(
+
+                     text: "Back to login",
+                     onPressed: (){
+
+
+                       Get.offAllNamed(AppRoutes.login);
+
+                     },
+
+                   ),
+
+
                   const SizedBox(height: 32),
                 ],
               ),
@@ -182,6 +232,51 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
         );
       },
     );
+  }
+
+
+
+  void _resetHandler()async{
+
+
+    if(_formKey.currentState!.validate()){
+
+
+      bool result=await  resetController.postWithTempToken(url: AppUrl.resetPass, body:{
+        "newPassword": passTEController.text,
+        "confirmPassword": confirmPassTEController.text
+
+      },tempToken: tempToken);
+
+      if(result){
+
+
+        _bottomSheet();
+
+
+
+
+
+      }else{
+
+        SnackbarService.error(resetController.errorMessage ?? "Something Went wrong");
+
+      }
+
+
+
+
+      Get.toNamed(AppRoutes.resetPass);
+
+    }else{
+
+      SnackbarService.error("Fill all the filled");
+
+    }
+
+
+
+
   }
 
 

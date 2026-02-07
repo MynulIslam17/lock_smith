@@ -12,6 +12,7 @@ import 'package:lock_smith_car_service/core/constants/app_url.dart';
 import 'package:lock_smith_car_service/core/utils/show_snackbar.dart';
 import 'package:lock_smith_car_service/presentation/controllers/common_controller/post_controller.dart';
 import 'package:lock_smith_car_service/presentation/widgets/custom_button.dart';
+import 'package:lock_smith_car_service/presentation/widgets/custom_rich_text.dart';
 import 'package:lock_smith_car_service/presentation/widgets/custom_text_field.dart';
 import 'package:logger/logger.dart';
 
@@ -29,15 +30,15 @@ class SignupScreen extends StatefulWidget {
 }
 
 class _SignupScreenState extends State<SignupScreen> {
+  final signupController = Get.find<BasePostController>();
 
-
-  final postController=Get.find<BasePostController>();
-
-  final _formKey=GlobalKey<FormState>();
+  final _formKey = GlobalKey<FormState>();
 
   PhoneNumber? _phoneNumber;
 
-  bool _isSelected = false; /// for checkbox
+  bool _isSelected = false;
+
+  /// for checkbox
 
   final firstNameTEController = TextEditingController();
   final lastNameTEController = TextEditingController();
@@ -90,6 +91,12 @@ class _SignupScreenState extends State<SignupScreen> {
   }
 
   @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
@@ -128,8 +135,8 @@ class _SignupScreenState extends State<SignupScreen> {
 
                                   borderRadius: 8,
 
-
-                                  validator: (value)=>validateFirstName(value)
+                                  validator: (value) =>
+                                      validateFirstName(value),
                                 ),
                               ),
 
@@ -143,7 +150,7 @@ class _SignupScreenState extends State<SignupScreen> {
 
                                   borderRadius: 8,
 
-                                  validator: (value)=>validateLastName(value),
+                                  validator: (value) => validateLastName(value),
                                 ),
                               ),
                             ],
@@ -156,12 +163,12 @@ class _SignupScreenState extends State<SignupScreen> {
                             title: "Email",
                             hintText: "Enter Email",
                             prefixIcon: SvgPicture.asset(Assets.icons.icon),
-                              validator: (value)=>validateEmail(value),
-                            autoValidateMode: AutovalidateMode.onUserInteraction,
+                            validator: (value) => validateEmail(value),
+                            autoValidateMode:
+                                AutovalidateMode.onUserInteraction,
                           ),
 
                           const SizedBox(height: 16),
-
 
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -186,22 +193,33 @@ class _SignupScreenState extends State<SignupScreen> {
                                 ),
                                 decoration: InputDecoration(
                                   hintText: "Enter Phone Number",
-                                  hintStyle: TextStyle(color: Colors.grey.shade500),
+                                  hintStyle: TextStyle(
+                                    color: Colors.grey.shade500,
+                                  ),
                                   prefixIcon: Padding(
                                     padding: EdgeInsets.all(8.0),
-                                    child: SvgPicture.asset(Assets.icons.device),
+                                    child: SvgPicture.asset(
+                                      Assets.icons.device,
+                                    ),
                                   ),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(8),
-                                    borderSide: BorderSide(color: Colors.grey.shade300),
+                                    borderSide: BorderSide(
+                                      color: Colors.grey.shade300,
+                                    ),
                                   ),
                                   enabledBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(8),
-                                    borderSide: BorderSide(color: Colors.grey.shade300),
+                                    borderSide: BorderSide(
+                                      color: Colors.grey.shade300,
+                                    ),
                                   ),
                                   focusedBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(8),
-                                    borderSide: BorderSide(color: AppColors.red500, width: 2),
+                                    borderSide: BorderSide(
+                                      color: AppColors.red500,
+                                      width: 2,
+                                    ),
                                   ),
                                   contentPadding: const EdgeInsets.symmetric(
                                     vertical: 16,
@@ -210,7 +228,9 @@ class _SignupScreenState extends State<SignupScreen> {
                                 ),
                                 onChanged: (PhoneNumber number) {
                                   // Optional: real-time access
-                                  print('Phone changed: ${number.completeNumber}');
+                                  print(
+                                    'Phone changed: ${number.completeNumber}',
+                                  );
                                 },
                                 onSaved: (PhoneNumber? number) {
                                   _phoneNumber = number;
@@ -225,7 +245,8 @@ class _SignupScreenState extends State<SignupScreen> {
                                   }
                                   return null;
                                 },
-                                autovalidateMode: AutovalidateMode.onUserInteraction,
+                                autovalidateMode:
+                                    AutovalidateMode.onUserInteraction,
                               ),
                             ],
                           ),
@@ -240,18 +261,25 @@ class _SignupScreenState extends State<SignupScreen> {
                             prefixIcon: SvgPicture.asset(Assets.icons.calander),
                             suffixIcon: _selectedDate != null
                                 ? IconButton(
-                              icon: const Icon(Icons.clear, size: 18, color: Colors.red),
-                              onPressed: () {
-                                setState(() {
-                                  _selectedDate = null;
-                                  dateTEController.clear();
-                                });
-                              },
-                              padding: EdgeInsets.zero,
-                            )
+                                    icon: const Icon(
+                                      Icons.clear,
+                                      size: 18,
+                                      color: Colors.red,
+                                    ),
+                                    onPressed: () {
+                                      setState(() {
+                                        _selectedDate = null;
+                                        dateTEController.clear();
+                                      });
+                                    },
+                                    padding: EdgeInsets.zero,
+                                  )
                                 : null,
                             // ✅ FIXED VALIDATOR - Use your new validation function
-                            validator: (value) => validateDateOfBirth(value, minAge: 13), // or 18 if needed
+                            validator: (value) => validateDateOfBirth(
+                              value,
+                              minAge: 13,
+                            ), // or 18 if needed
                           ),
                           const SizedBox(height: 16),
 
@@ -262,8 +290,9 @@ class _SignupScreenState extends State<SignupScreen> {
                             isObscureText: true,
                             isPassword: true,
                             prefixIcon: SvgPicture.asset(Assets.icons.lock),
-                            validator: (value)=>validatePassword(value),
-                            autoValidateMode: AutovalidateMode.onUserInteraction,
+                            validator: (value) => validatePassword(value),
+                            autoValidateMode:
+                                AutovalidateMode.onUserInteraction,
                           ),
                           const SizedBox(height: 32),
 
@@ -290,13 +319,39 @@ class _SignupScreenState extends State<SignupScreen> {
 
                           const SizedBox(height: 32),
 
-                          GetBuilder<BasePostController>(builder: (controller){
-                            return CustomButton(
-                              isLoading: controller.isLoading,
-                              text: "Sign Up",
-                              onPressed: _signupHandler,
-                            );
-                          })
+                          GetBuilder<BasePostController>(
+                            builder: (controller) {
+                              return CustomButton(
+                                isLoading: controller.isLoading,
+                                text: "Sign Up",
+                                onPressed: _signupHandler,
+                              );
+                            },
+                          ),
+
+                          const SizedBox(height: 32),
+
+                          Align(
+                            alignment: Alignment.center,
+                            child: CustomRichText(
+                              parts: [
+                                TextPart(
+                                  text: "Already have an account?",
+                                  style: AppTextStyle.body_2_14(),
+                                ),
+
+                                TextPart(
+                                  text: " Sign in",
+                                  style: AppTextStyle.body_2_14(
+                                    color: AppColors.red500,
+                                  ),
+                                  onTap: () {
+                                    Get.offAllNamed(AppRoutes.login);
+                                  },
+                                ),
+                              ],
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -315,61 +370,38 @@ class _SignupScreenState extends State<SignupScreen> {
   void _signupHandler() async {
     /// Get.toNamed(AppRoutes.otherInformation);
 
+    if (_formKey.currentState!.validate()) {
+      /// if all the filed validate
 
-
-    if(_formKey.currentState!.validate()){ /// if all the filed validate
-
-
-      if(!_isSelected){ /// if user not accept the terms and conditions
+      if (!_isSelected) {
+        /// if user not accept the terms and conditions
         return SnackbarService.error('Please accept Terms & Conditions');
       }
 
       /// if everything ok the execute
 
-
-
-      Map<String,dynamic>body={
-
-
-        "first_name":firstNameTEController.text.trim(),
-        "last_name":lastNameTEController.text.trim(),
-        "email":emailTEController.text.trim(),
-        "password":passwordTEController.text,
-        "date_of_birth":dateTEController.text.trim(),
-        "phone_number":phoneTEController.text.trim(),
-        "role":"mechanic",
-
-
-
+      Map<String, dynamic> body = {
+        "first_name": firstNameTEController.text.trim(),
+        "last_name": lastNameTEController.text.trim(),
+        "email": emailTEController.text.trim(),
+        "password": passwordTEController.text,
+        "date_of_birth": dateTEController.text.trim(),
+        "phone_number": phoneTEController.text.trim(),
+        "role": "mechanic",
       };
 
+      bool success = await signupController.postData(
+        url: AppUrl.registerMechanic,
+        body: body,
+      );
 
-
-      
-      bool success=await postController.postData(url: AppUrl.registerMechanic, body: body);
-
-     if(success){
-
-       Get.offAllNamed(AppRoutes.login);
-
-     }
-
-
-
-
-
-
-
-
-
-
-
-
+      if (success) {
+        Get.offAllNamed(AppRoutes.login);
+      } else {
+        SnackbarService.error(
+          signupController.errorMessage ?? "Something went wrong",
+        );
+      }
     }
-
-
-
-
-
   }
 }

@@ -3,9 +3,13 @@ import 'dart:math';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_navigation/src/extension_navigation.dart';
 import 'package:lock_smith_car_service/core/constants/app_text_style.dart';
+import 'package:lock_smith_car_service/core/constants/app_url.dart';
+import 'package:lock_smith_car_service/core/utils/show_snackbar.dart';
+import 'package:lock_smith_car_service/presentation/controllers/common_controller/post_controller.dart';
 import 'package:lock_smith_car_service/presentation/widgets/custom_rich_text.dart';
 import 'package:lock_smith_car_service/presentation/widgets/tittle_subtitle.dart';
 import 'package:pinput/pinput.dart';
@@ -23,7 +27,39 @@ class PinCodeScreen extends StatefulWidget {
 
 class _PinCodeScreenState extends State<PinCodeScreen> {
 
+
+
+  String? tempToken;
+
+
+
+
   TextEditingController pinTEController=TextEditingController();
+
+
+  final  verifyController=Get.find<BasePostController>();
+  final  _formKey=GlobalKey<FormState>();
+
+
+
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+
+
+    final args = Get.arguments;
+    if (args != null && args is Map<String, dynamic>) {
+      tempToken = args["tempToken"] as String?;
+    }
+
+
+
+
+  }
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -35,47 +71,50 @@ class _PinCodeScreenState extends State<PinCodeScreen> {
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: constraint.maxHeight),
               child: IntrinsicHeight(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        
-                        buildTitleSubTitle("Verify Email", "Please check your email and enter the code"),
-                        const SizedBox(height: 32,),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
 
-                        _buildOtpInput(),
+                          buildTitleSubTitle("Verify Email", "Please check your email and enter the code"),
+                          const SizedBox(height: 32,),
 
-
-
-                        const SizedBox(height: 32,),
-
-
-                        CustomButton(
-                          text: "Verify Email",
-                          onPressed: () {
-                            // Login logic
-                            Get.toNamed(AppRoutes.resetPass);
-
-                          },
-                        ),
-
-                        const SizedBox(height: 47,),
-
-
-                        Align(
-                          alignment: Alignment.center,
-                          child: CustomRichText(parts: [
-
-                            TextPart(text: "Didn’t receive code?"),
-                            TextPart(text: " Resend it",style: TextStyle(color: AppColors.red500),onTap: (){}),
+                          _buildOtpInput(),
 
 
 
-                          ]),
-                        )
+                          const SizedBox(height: 32,),
 
 
-                      ])),
+                        GetBuilder<BasePostController>(builder: (controller){
+                          return   CustomButton(
+
+                            isLoading: controller.isLoading,
+                            text: "Verify Email",
+                            onPressed: _verifyEmailHandler,
+                          );
+                        }),
+
+                          const SizedBox(height: 47,),
+
+
+                          Align(
+                            alignment: Alignment.center,
+                            child: CustomRichText(parts: [
+
+                              TextPart(text: "Didn’t receive code?"),
+                              TextPart(text: " Resend it",style: TextStyle(color: AppColors.red500),onTap: (){}),
+
+
+
+                            ]),
+                          )
+
+
+                        ]),
+                  )),
             ),
           );
         },
@@ -116,6 +155,7 @@ class _PinCodeScreenState extends State<PinCodeScreen> {
     );
 
     return Pinput(
+
       length: 6,
       controller: pinTEController,
       defaultPinTheme: defaultPinTheme,
@@ -142,9 +182,66 @@ class _PinCodeScreenState extends State<PinCodeScreen> {
       onCompleted: (pin) {
 
       },
+      validator: (value){
+        if(value!=null && value.length<6){
+          return "Fill all the filed";
+        }
+        return null;
+      },
     );
   }
 
+
+
+
+  /// verify email handler
+
+  void _verifyEmailHandler() async {
+
+
+    print("$tempToken=>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>");
+
+
+
+    if (_formKey.currentState!.validate()) {
+      if(tempToken==null){
+        return SnackbarService.error("Token missing");
+      }
+
+
+
+       bool result=await verifyController.postWithTempToken(url: AppUrl.verifyOtp,
+           body: {
+             "otp":pinTEController.text
+           },
+
+         tempToken: tempToken
+
+
+
+
+       );
+
+
+      if(result){
+
+        Get.toNamed(AppRoutes.resetPass);
+
+
+
+      }else{
+
+        SnackbarService.error(verifyController.errorMessage ?? "Something went wrong");
+
+      }
+
+
+
+
+    }
+
+
+  }
 
 
 }
