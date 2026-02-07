@@ -134,7 +134,8 @@ class _ForgetPassState extends State<ForgetPass> {
 
 
         Get.toNamed(AppRoutes.pinCode,arguments: {
-          "tempToken":token
+          "tempToken":token,
+          "email":emailController.text.trim()
 
         });
 

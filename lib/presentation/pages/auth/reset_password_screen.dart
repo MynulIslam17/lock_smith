@@ -189,11 +189,11 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                           color: AppColors.red500,
                           shape: BoxShape.circle,
                         ),
-                        child: const Center(
+                        child:  Center(
                           child: CircleAvatar(
                             radius: 20,
                             backgroundColor: Colors.white,
-                            child: Icon(Icons.check, color: Colors.red),
+                            child: Icon(Icons.check, color: AppColors.red500),
                           ),
                         ),
                       ),

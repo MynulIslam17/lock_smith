@@ -167,12 +167,13 @@ class _LoginScreenState extends State<LoginScreen> {
 
     bool result =await loginController.postData(url: AppUrl.login, body: body);
 
-    if(!result){
+    if(result){
 
+      Get.toNamed(AppRoutes.otherInformation);
+
+
+    }else{
       SnackbarService.error(loginController.errorMessage ?? "Something went Wrong");
-
-
-
     }
 
 

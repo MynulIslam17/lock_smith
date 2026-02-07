@@ -1,8 +1,8 @@
 // import 'dart:convert';
 // import 'package:get/get.dart';
 // import 'package:shared_preferences/shared_preferences.dart';
-// import 'package:lock_smith_car_service/data/models/auth/user_model.dart';
-// import 'package:lock_smith_car_service/routes/app_pages.dart'; // Update to your actual route path
+//
+// import 'package:lock_smith_car_service/routes/app_pages.dart';
 //
 // class AuthController extends GetxController {
 //   static const String _tokenKey = 'access-token';

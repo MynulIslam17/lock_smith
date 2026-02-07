@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/cupertino.dart';
@@ -26,40 +27,94 @@ class PinCodeScreen extends StatefulWidget {
 }
 
 class _PinCodeScreenState extends State<PinCodeScreen> {
-
-
-
   String? tempToken;
+  String? email;
+
+  TextEditingController pinTEController = TextEditingController();
+
+  late final BasePostController verifyController;
+  late final BasePostController resendController;
+  final _formKey = GlobalKey<FormState>();
+
+  /// resend  code timer par=========================================
+
+  int _resendCooldown = 0; // seconds remaining
+  Timer? _resendTimer;
+
+  void _handleResend() async{
 
 
 
+    await _resendOtp();
 
-  TextEditingController pinTEController=TextEditingController();
+    // Reset cooldown & start timer
+    setState(() {
+      _resendCooldown = 30;
+    });
+
+    _resendTimer?.cancel(); // Cancel any existing timer
+    _resendTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (_resendCooldown > 0) {
+        setState(() {
+          _resendCooldown--;
+        });
+      } else {
+        timer.cancel();
+      }
+    });
 
 
-  final  verifyController=Get.find<BasePostController>();
-  final  _formKey=GlobalKey<FormState>();
+  }
 
+  Future<void> _resendOtp() async {
+    if (email == null || tempToken == null) {
+      return SnackbarService.error("Missing required data. Please go back and try again.");
+    }
 
+    pinTEController.clear();
 
+    bool result = await resendController.postWithTempToken(
+      url: AppUrl.resendOtp,
+      body: {"email": email!},
+      tempToken: tempToken!,
+    );
+
+    if (result) {
+      tempToken= resendController.getToken;
+   // Optional: clear old OTP
+      SnackbarService.success("OTP resent successfully!");
+    } else {
+
+      SnackbarService.error(resendController.errorMessage ?? "Failed to resend OTP");
+    }
+  }
+
+  ///=====================================================
 
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
 
+    verifyController = Get.put(BasePostController(), tag: 'verify');
+    resendController = Get.put(BasePostController(), tag: 'resend');
 
     final args = Get.arguments;
     if (args != null && args is Map<String, dynamic>) {
       tempToken = args["tempToken"] as String?;
+      email = args["email"] as String?;
     }
-
-
-
-
   }
 
 
+  @override
+  void dispose() {
+    _resendTimer?.cancel();
+    pinTEController.dispose();
+    Get.delete(tag: 'verify');
+    Get.delete(tag: 'resend');
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -71,59 +126,73 @@ class _PinCodeScreenState extends State<PinCodeScreen> {
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: constraint.maxHeight),
               child: IntrinsicHeight(
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      buildTitleSubTitle(
+                        "Verify Email",
+                        "Please check your email and enter the code",
+                      ),
+                      const SizedBox(height: 32),
 
-                          buildTitleSubTitle("Verify Email", "Please check your email and enter the code"),
-                          const SizedBox(height: 32,),
+                      _buildOtpInput(),
 
-                          _buildOtpInput(),
+                      const SizedBox(height: 32),
 
-
-
-                          const SizedBox(height: 32,),
-
-
-                        GetBuilder<BasePostController>(builder: (controller){
-                          return   CustomButton(
-
+                      GetBuilder<BasePostController>(
+                        tag: "verify",
+                        builder: (controller) {
+                          return CustomButton(
                             isLoading: controller.isLoading,
                             text: "Verify Email",
                             onPressed: _verifyEmailHandler,
                           );
-                        }),
+                        },
+                      ),
 
-                          const SizedBox(height: 47,),
+                      const SizedBox(height: 47),
 
-
-                          Align(
-                            alignment: Alignment.center,
-                            child: CustomRichText(parts: [
-
-                              TextPart(text: "Didn’t receive code?"),
-                              TextPart(text: " Resend it",style: TextStyle(color: AppColors.red500),onTap: (){}),
+                      GetBuilder<BasePostController>(
+                          tag: "resend",
+                          builder: (resendController){
 
 
+                        return Align(
+                          alignment: Alignment.center,
+                          child: CustomRichText(
+                            parts: [
+                              TextPart(text: "Didn’t receive code ? "),
+                              TextPart(
+                                text: _resendCooldown > 0
+                                    ? "Resend in  $_resendCooldown sec"
+                                    : resendController.isLoading ?   "Sending ..." : "Resend it",
+                                style: TextStyle(
+                                  color: _resendCooldown > 0
+                                      ? AppColors.red200
+                                      : AppColors.red500,
+                                ),
+                                onTap: _resendCooldown == 0
+                                    ? _handleResend
+                                    : null,
+                              ),
+                            ],
+                          ),
+                        );
 
-                            ]),
-                          )
-
-
-                        ]),
-                  )),
+                      })
+                    ],
+                  ),
+                ),
+              ),
             ),
           );
         },
       ),
     );
   }
-
-
-
 
   /// pin code widget
 
@@ -155,16 +224,13 @@ class _PinCodeScreenState extends State<PinCodeScreen> {
     );
 
     return Pinput(
-
       length: 6,
       controller: pinTEController,
       defaultPinTheme: defaultPinTheme,
       focusedPinTheme: focusedPinTheme,
       submittedPinTheme: submittedPinTheme,
       keyboardType: TextInputType.number,
-      inputFormatters: [
-        FilteringTextInputFormatter.digitsOnly,
-      ],
+      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
       // Adds the gap between the circles
       separatorBuilder: (index) => const SizedBox(width: 10),
       showCursor: true,
@@ -179,69 +245,39 @@ class _PinCodeScreenState extends State<PinCodeScreen> {
           ),
         ],
       ),
-      onCompleted: (pin) {
-
-      },
-      validator: (value){
-        if(value!=null && value.length<6){
-          return "Fill all the filed";
+      onCompleted: (pin) {},
+      validator: (value) {
+        if (value != null && value.length < 6) {
+           return "Fill all the fields";
         }
         return null;
       },
     );
   }
 
-
-
-
   /// verify email handler
 
   void _verifyEmailHandler() async {
-
-
-    print("$tempToken=>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>");
-
-
-
     if (_formKey.currentState!.validate()) {
-      if(tempToken==null){
+      if (tempToken == null) {
         return SnackbarService.error("Token missing");
       }
 
+      bool result = await verifyController.postWithTempToken(
+        url: AppUrl.verifyOtp,
+        body: {"otp": pinTEController.text},
 
+        tempToken: tempToken,
+      );
 
-       bool result=await verifyController.postWithTempToken(url: AppUrl.verifyOtp,
-           body: {
-             "otp":pinTEController.text
-           },
-
-         tempToken: tempToken
-
-
-
-
-       );
-
-
-      if(result){
+      if (result) {
 
         Get.toNamed(AppRoutes.resetPass);
-
-
-
-      }else{
-
-        SnackbarService.error(verifyController.errorMessage ?? "Something went wrong");
-
+      } else {
+        SnackbarService.error(
+          verifyController.errorMessage ?? "Something went wrong",
+        );
       }
-
-
-
-
     }
-
-
   }
-
-
 }
