@@ -5,6 +5,8 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:http/http.dart' as http;
+import 'package:lock_smith_car_service/core/constants/app_url.dart';
+import 'package:lock_smith_car_service/presentation/controllers/common_controller/patch_controller.dart';
 import 'package:uuid/uuid.dart';
 import 'package:lock_smith_car_service/core/constants/app_colors.dart';
 import 'package:lock_smith_car_service/presentation/widgets/custom_button.dart';
@@ -79,6 +81,7 @@ class GoogleMapsService {
 
 // --- UI SCREEN ---
 class LocationScreen extends StatefulWidget {
+
   const LocationScreen({super.key});
 
   @override
@@ -86,6 +89,11 @@ class LocationScreen extends StatefulWidget {
 }
 
 class _LocationScreenState extends State<LocationScreen> {
+
+  final locationController=Get.find<BasePatchController>();
+
+
+
   final TextEditingController _searchController = TextEditingController();
   GoogleMapController? _mapController;
   late GoogleMapsService _mapsService;
@@ -150,16 +158,26 @@ class _LocationScreenState extends State<LocationScreen> {
     );
   }
 
-  void _confirmLocation() {
+  void _confirmLocation() async{
     final locationData = {
       'latitude': _currentPosition.latitude,
       'longitude': _currentPosition.longitude,
       'address': _searchController.text,
     };
 
-    // Get.offAllNamed(AppRoutes.bottomNav, arguments: locationData);
 
-    Get.toNamed(AppRoutes.bottomNav);
+    /// submit the selected location of user
+
+       bool result=await locationController.patchData(url: AppUrl.updateProfile, body: {"location":_searchController.text.trim()});
+
+
+       if(result){
+         Get.offAllNamed(AppRoutes.bottomNav);
+       }
+
+
+
+
 
 
   }
@@ -297,12 +315,17 @@ class _LocationScreenState extends State<LocationScreen> {
 
             const SizedBox(height: 20),
 
-            CustomButton(
-              text: 'Confirm Location',
-              onPressed: (_isLocationSelected && !_isLoading)
-                  ? _confirmLocation
-                  : null,
-            ),
+            GetBuilder<BasePatchController>(builder: (controller){
+
+              return   CustomButton(
+                text: 'Confirm Location',
+                isLoading: controller.isLoading,
+                onPressed: (_isLocationSelected && !_isLoading)
+                    ? _confirmLocation
+                    : null,
+              );
+
+            }),
             const SizedBox(height: 10),
           ],
         ),
