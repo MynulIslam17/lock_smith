@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:lock_smith_car_service/core/constants/app_text_style.dart';
+import 'package:lock_smith_car_service/core/constants/app_url.dart';
+import 'package:lock_smith_car_service/core/utils/show_snackbar.dart';
+import 'package:lock_smith_car_service/presentation/controllers/common_controller/patch_controller.dart';
 import 'package:lock_smith_car_service/presentation/widgets/custom_button.dart';
 import 'package:lock_smith_car_service/presentation/widgets/custom_dropdown.dart';
 import 'package:lock_smith_car_service/presentation/widgets/custom_imagepicker.dart';
@@ -10,6 +13,7 @@ import 'package:lock_smith_car_service/presentation/widgets/custom_text_field.da
 import 'package:lock_smith_car_service/routes/app_routes.dart';
 
 import '../../../core/constants/app_colors.dart';
+import '../../controllers/common_controller/reusable_multipart_controller.dart';
 
 class OtherInformation extends StatefulWidget {
   const OtherInformation({super.key});
@@ -19,6 +23,10 @@ class OtherInformation extends StatefulWidget {
 }
 
 class _OtherInformationState extends State<OtherInformation> {
+
+  final submitController = Get.find<ReusableMultipartController>();
+
+
   // --- Data Lists ---
   final List<String> years = ["1", "2", "3", "4", "5", "5+"];
   final List<String> businessType = ["Registered Business", "Sole Trader"];
@@ -28,7 +36,7 @@ class _OtherInformationState extends State<OtherInformation> {
   String? selectedYears;
   String? selectedType;
   String? selectedVat;
-  bool isChecked = false;
+  bool isAgree = false;
 
   File? licenseFrontImg;
   File? licenseBackImg;
@@ -37,6 +45,210 @@ class _OtherInformationState extends State<OtherInformation> {
   int currentSection = 0;
   final int totalSections = 3;
 
+
+  /// Text editingController====================
+
+  final registerNumberTEController=TextEditingController();
+  final businessNameTEController=TextEditingController();
+  final addressLine1TEController=TextEditingController();
+  final addressLine2TEController=TextEditingController();
+  final cityTEController=TextEditingController();
+  final postCodeTEController=TextEditingController();
+  final countryTEController=TextEditingController();
+  final bankNameTEController=TextEditingController();
+  final bankHolderNameTEController=TextEditingController();
+  final sortCodeTEController=TextEditingController();
+  final accountNumberTEController=TextEditingController();
+
+
+
+  /// --- Error State ---
+
+  String? _regNumberError;
+  String? _businessNameError;
+  String? _address1Error;
+  String? _cityError;
+  String? _postCodeError;
+  String? _countryError;
+  String? _bankNameError;
+  String? _accountHolderError;
+  String? _sortCodeError;
+  String? _accountNumberError;
+
+
+/// helper methods ====================
+
+  void _handleSubmit() async {
+    // 1. Client-side validation
+    if (!_validateSection()) return;
+
+
+
+
+    // 2. Build text fields (strings only)
+    final fields = {
+      'work_experience': selectedYears ?? '',
+      'work_vehicle': registerNumberTEController.text.trim(),
+      'business_type': selectedType ?? '',
+      'trader_name': businessNameTEController.text.trim(),
+      'vat_rate': selectedVat ?? '',
+      'address_line1': addressLine1TEController.text.trim(),
+      'address_line2': addressLine2TEController.text.trim(),
+      'city': cityTEController.text.trim(),
+      'country': countryTEController.text.trim(),
+      'postal_code': postCodeTEController.text.trim(),
+      'bank_name': bankNameTEController.text.trim(),
+      'account_name': bankHolderNameTEController.text.trim(),
+      'bank_code': sortCodeTEController.text.trim().replaceAll(RegExp(r'\D'), ''),
+      'account_number': accountNumberTEController.text.trim().replaceAll(RegExp(r'\D'), ''),
+    };
+
+    // 3. Build files map (only if images exist)
+    final files = <String, File>{};
+    if (licenseFrontImg != null) {
+      files['front_photo'] = licenseFrontImg!;
+    }
+    if (licenseBackImg != null) {
+      files['back_photo'] = licenseBackImg!;
+    }
+
+    // 4. Send multipart request
+    final isSuccess = await submitController.sendMultipartRequest(
+      url: AppUrl.updateProfile,
+      fields: fields,
+      files: files,
+      method: 'PATCH',
+    );
+
+    // 5. Handle response
+    if (isSuccess) {
+
+      Get.toNamed(AppRoutes.location);
+    } else {
+      SnackbarService.error(submitController.errorMessage ??"Submit failed");
+
+    }
+
+  }
+
+// ADD THIS METHOD
+  bool _validateSection() {
+    bool isValid = true;
+
+    // Always clear text field errors first (they'll be re-set if invalid)
+    setState(() {
+      _regNumberError = null;
+      _businessNameError = null;
+      _address1Error = null;
+      _cityError = null;
+      _postCodeError = null;
+      _countryError = null;
+      _bankNameError = null;
+      _accountHolderError = null;
+      _sortCodeError = null;
+      _accountNumberError = null;
+    });
+
+    switch (currentSection) {
+      case 0: // Business Details
+      // Dropdowns → SnackBar immediately
+        if (selectedYears == null) {
+          SnackbarService.error("Please select years of experience");
+
+          return false;
+        }
+        if (selectedType == null) {
+          SnackbarService.error("Please select business type");
+          return false;
+        }
+        if (selectedVat == null) {
+          SnackbarService.error("Please select VAT rate");
+          return false;
+        }
+
+        // Text fields → inline errors
+        final regNum = registerNumberTEController.text.trim();
+        if (regNum.isEmpty) {
+          setState(() => _regNumberError = "Required");
+          isValid = false;
+        }
+
+        final businessName = businessNameTEController.text.trim();
+        if (businessName.isEmpty) {
+          setState(() => _businessNameError = "Required");
+          isValid = false;
+        }
+        break;
+
+      case 1: // Address & Verification
+      // Text fields → inline errors
+        if (addressLine1TEController.text.trim().isEmpty) {
+          setState(() => _address1Error = "Required");
+          isValid = false;
+        }
+        if (cityTEController.text.trim().isEmpty) {
+          setState(() => _cityError = "Required");
+          isValid = false;
+        }
+        if (postCodeTEController.text.trim().isEmpty) {
+          setState(() => _postCodeError = "Required");
+          isValid = false;
+        }
+        if (countryTEController.text.trim().isEmpty) {
+          setState(() => _countryError = "Required");
+          isValid = false;
+        }
+
+        // Images → SnackBar immediately
+        if (licenseFrontImg == null) {
+          SnackbarService.error("Please upload front of driving license");
+          return false;
+        }
+        if (licenseBackImg == null) {
+          SnackbarService.error("Please upload back of driving license");
+          return false;
+        }
+        break;
+
+      case 2: // Payment & Terms
+      // Text fields → inline errors
+        if (bankNameTEController.text.trim().isEmpty) {
+          setState(() => _bankNameError = "Required");
+          isValid = false;
+        }
+        if (bankHolderNameTEController.text.trim().isEmpty) {
+          setState(() => _accountHolderError = "Required");
+          isValid = false;
+        }
+
+        final sortCode = sortCodeTEController.text.trim().replaceAll(RegExp(r'\D'), '');
+        if (sortCode.length != 6) {
+          setState(() => _sortCodeError = "Enter 6 digits");
+          isValid = false;
+        }
+
+        final accountNum = accountNumberTEController.text.trim().replaceAll(RegExp(r'\D'), '');
+        if (accountNum.length != 12) {
+          setState(() => _accountNumberError = "Enter 8 digits");
+          isValid = false;
+        }
+
+        // Checkbox → SnackBar immediately
+        if (!isAgree) {
+          SnackbarService.error("Please accept Terms & Conditions");
+          return false;
+        }
+        break;
+    }
+
+    return isValid;
+  }
+
+
+
+
+
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -44,7 +256,6 @@ class _OtherInformationState extends State<OtherInformation> {
       body: SafeArea(
         child: Column(
           children: [
-
             // Progress Indicator
             Padding(
               padding: const EdgeInsets.all(20),
@@ -64,11 +275,13 @@ class _OtherInformationState extends State<OtherInformation> {
                             });
                           },
                           child: Container(
-
                             padding: const EdgeInsets.symmetric(vertical: 26),
-                            margin: EdgeInsets.only(right: index < totalSections - 1 ? 8 : 0),
+                            margin: EdgeInsets.only(
+                              right: index < totalSections - 1 ? 8 : 0,
+                            ),
                             decoration: const BoxDecoration(
-                              color: Colors.transparent, // Keeps the clickable area invisible
+                              color: Colors
+                                  .transparent, // Keeps the clickable area invisible
                             ),
                             child: Container(
                               height: 6, // Visual line height
@@ -136,19 +349,23 @@ class _OtherInformationState extends State<OtherInformation> {
                     ),
                   if (currentSection > 0) const SizedBox(width: 16),
                   Expanded(
-                    child: CustomButton(
-                      text: currentSection == totalSections - 1 ? "Submit Information" : "Next",
-                      onPressed: () {
-                        if (currentSection == totalSections - 1) {
-                          // Submit logic here
-                          _handleSubmit();
-                        } else {
-                          setState(() {
-                            currentSection++;
-                          });
-                        }
-                      },
-                    ),
+                    child: GetBuilder<ReusableMultipartController>(builder: (controller){
+                      return CustomButton(
+                        text: currentSection == totalSections - 1
+                            ? "Submit Information"
+                            : "Next",
+                       isLoading: controller.isLoading,
+                        onPressed: () {
+                          if (!_validateSection()) return; // ✅ VALIDATION FIRST
+
+                          if (currentSection == totalSections - 1) {
+                            _handleSubmit();
+                          } else {
+                            setState(() => currentSection++);
+                          }
+                        },
+                      );
+                    })
                   ),
                 ],
               ),
@@ -185,38 +402,59 @@ class _OtherInformationState extends State<OtherInformation> {
           title: "Years of Experience",
           hintText: "Select experience",
           value: selectedYears,
-          items: years.map((e) => DropdownMenuItem(value: e, child: Text("$e Years"))).toList(),
+          items: years
+              .map((e) => DropdownMenuItem(value: e, child: Text("$e Years")))
+              .toList(),
           onChanged: (val) => setState(() => selectedYears = val),
         ),
         const SizedBox(height: 16),
 
         CustomTextField(
+          controller: registerNumberTEController,
           title: "Vehicle Registration Number",
           hintText: "e.g. AB12 CDE",
           textInputAction: TextInputAction.next,
+          errorText: _regNumberError,
+          onChanged: (value)=>setState(() {
+            _regNumberError=null;
+          }),
+
+
         ),
         const SizedBox(height: 16),
 
         CustomDropdown<String>(
+
           title: "Business Type",
           hintText: "Select business type",
           value: selectedType,
-          items: businessType.map((item) => DropdownMenuItem(value: item, child: Text(item))).toList(),
+          items: businessType
+              .map((item) => DropdownMenuItem(value: item, child: Text(item)))
+              .toList(),
           onChanged: (val) => setState(() => selectedType = val),
         ),
         const SizedBox(height: 16),
 
         CustomTextField(
+          controller: businessNameTEController,
           title: "Business / Trading Name",
           hintText: "Enter registered name",
           textInputAction: TextInputAction.next,
+          errorText: _businessNameError,
+          onChanged: (value)=>setState(() {
+            _businessNameError=null;
+          }),
         ),
         const SizedBox(height: 16),
 
         CustomDropdown<int>(
           title: "VAT Rate",
           hintText: "Select applicable VAT",
-          items: vatList.map((item) => DropdownMenuItem(value: item, child: Text("$item%"))).toList(),
+          items: vatList
+              .map(
+                (item) => DropdownMenuItem(value: item, child: Text("$item%")),
+              )
+              .toList(),
           onChanged: (value) => setState(() => selectedVat = value.toString()),
         ),
 
@@ -238,14 +476,20 @@ class _OtherInformationState extends State<OtherInformation> {
           children: [
             Expanded(
               child: CustomTextField(
+                controller: addressLine1TEController,
                 title: "Address Line 1",
                 hintText: "House/Building No.",
                 borderRadius: 8,
+                errorText: _address1Error,
+                onChanged: (value)=>setState(() {
+                  _address1Error=null;
+                }),
               ),
             ),
             const SizedBox(width: 16),
             Expanded(
               child: CustomTextField(
+                controller: addressLine2TEController,
                 title: "Address Line 2",
                 hintText: "Street name",
                 borderRadius: 8,
@@ -259,58 +503,63 @@ class _OtherInformationState extends State<OtherInformation> {
           children: [
             Expanded(
               child: CustomTextField(
+                controller: cityTEController,
                 title: "City / Town",
                 hintText: "Enter city",
                 borderRadius: 8,
+                errorText: _cityError,
+                onChanged: (value)=>setState(() {
+                  _cityError=null;
+                }),
               ),
             ),
             const SizedBox(width: 16),
             Expanded(
               child: CustomTextField(
-                title: "County",
-                hintText: "Enter county",
+                controller: postCodeTEController,
+                title: "Post Code",
+                hintText: "Enter post code",
                 borderRadius: 8,
+                errorText: _postCodeError,
+                onChanged: (value)=>setState(() {
+                  _postCodeError=null;
+                }),
               ),
             ),
           ],
         ),
         const SizedBox(height: 16),
 
-        Row(
-          children: [
-            Expanded(
-              child: CustomTextField(
-                title: "Country",
-                hintText: "United Kingdom",
-                borderRadius: 8,
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: CustomTextField(
-                title: "Post Code",
-                hintText: "e.g. SW1A 1AA",
-                borderRadius: 8,
-              ),
-            ),
-          ],
+        CustomTextField(
+          controller: countryTEController,
+          title: "Country",
+          hintText: "United Kingdom",
+          borderRadius: 8,
+          errorText: _countryError,
+          onChanged: (value)=>setState(() {
+            _countryError=null;
+          }),
         ),
+        const SizedBox(height: 16),
 
-        const SizedBox(height: 32),
+
 
         _buildSectionTitle("Identity Verification"),
 
         CustomImagePicker(
+
           title: "Driving License (Front)",
           selectedImage: licenseFrontImg,
-          onImageSelected: (File image) => setState(() => licenseFrontImg = image),
+          onImageSelected: (File image) =>
+              setState(() => licenseFrontImg = image),
         ),
         const SizedBox(height: 16),
 
         CustomImagePicker(
           title: "Driving License (Back)",
           selectedImage: licenseBackImg,
-          onImageSelected: (File image) => setState(() => licenseBackImg = image),
+          onImageSelected: (File image) =>
+              setState(() => licenseBackImg = image),
         ),
 
         const SizedBox(height: 20),
@@ -328,13 +577,22 @@ class _OtherInformationState extends State<OtherInformation> {
         _buildSectionTitle("Payment Information"),
 
         CustomTextField(
-          title: "Bank Name",
-          hintText: "e.g. Barclays, HSBC",
+            controller:bankNameTEController,
+            title: "Bank Name", hintText: "e.g. Barclays, HSBC",
+          errorText: _bankNameError,
+          onChanged: (value)=>setState(() {
+            _bankNameError=null;
+          }),
         ),
         const SizedBox(height: 16),
         CustomTextField(
+          controller: bankHolderNameTEController,
           title: "Account Holder Name",
           hintText: "Name on account",
+          errorText: _accountHolderError,
+          onChanged: (value)=>setState(() {
+            _accountHolderError=null;
+          }),
         ),
         const SizedBox(height: 16),
         Row(
@@ -342,18 +600,28 @@ class _OtherInformationState extends State<OtherInformation> {
             Expanded(
               flex: 2,
               child: CustomTextField(
+                controller: sortCodeTEController,
                 title: "Sort Code",
                 hintText: "00-00-00",
                 keyboardType: TextInputType.number,
+                errorText: _sortCodeError,
+                onChanged: (value)=>setState(() {
+                  _sortCodeError=null;
+                }),
               ),
             ),
             const SizedBox(width: 16),
             Expanded(
               flex: 3,
               child: CustomTextField(
+                controller: accountNumberTEController,
                 title: "Account Number",
                 hintText: "8-digit number",
                 keyboardType: TextInputType.number,
+                errorText: _accountNumberError,
+                onChanged: (value)=>setState(() {
+                  _accountNumberError=null;
+                }),
               ),
             ),
           ],
@@ -364,10 +632,10 @@ class _OtherInformationState extends State<OtherInformation> {
         Row(
           children: [
             Checkbox(
-              value: isChecked,
+              value: isAgree,
               activeColor: AppColors.red500,
               materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              onChanged: (value) => setState(() => isChecked = value!),
+              onChanged: (value) => setState(() => isAgree = value!),
             ),
             Expanded(
               child: Text(
@@ -386,29 +654,9 @@ class _OtherInformationState extends State<OtherInformation> {
   Widget _buildSectionTitle(String title) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
-      child: Text(
-        title.toUpperCase(),
-        style: AppTextStyle.sub_h4_16(),
-      ),
+      child: Text(title.toUpperCase(), style: AppTextStyle.sub_h4_16()),
     );
   }
 
-  void _handleSubmit() {
-    if (!isChecked) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Please accept the Terms & Conditions to proceed"),
-          backgroundColor: Colors.red,
-        ),
-      );
-      return;
-    }
-    else{
 
-      Get.toNamed(AppRoutes.location);
-    }
-
-    // Add your submit logic here
-    print("Form submitted!");
-  }
 }

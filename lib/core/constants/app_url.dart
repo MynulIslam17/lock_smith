@@ -12,6 +12,7 @@ abstract class AppUrl {
   static const String verifyOtp="$baseUrl/auth/forgot-otp-verify";
   static const String resetPass="$baseUrl/auth/reset-password";
   static const String resendOtp="$baseUrl/auth/resend-otp";
+  static const String updateProfile="$baseUrl/user/update-my-profile";
 
 
 

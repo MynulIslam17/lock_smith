@@ -41,7 +41,7 @@ class _SplashScreenState extends State<SplashScreen> {
     bool isLogin= authController.isLoggedIn;
 
 
-    if(!isLogin){
+    if(isLogin){
       Get.offAllNamed(AppRoutes.otherInformation);
     }else{
       Get.offAllNamed(AppRoutes.login);
