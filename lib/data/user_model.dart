@@ -21,6 +21,8 @@ class LoginResponse {
   }
 }
 
+
+
 class UserModel {
   final String id;
   final String firstName;
@@ -41,6 +43,7 @@ class UserModel {
   final String state;
   final String country;
   final String postalCode;
+  final String? token; // ✅ Added token field (nullable)
 
   UserModel({
     required this.id,
@@ -62,9 +65,10 @@ class UserModel {
     required this.state,
     required this.country,
     required this.postalCode,
+    this.token, // Nullable token
   });
 
-  /// Create UserModel from the "results" part of login response
+  /// Parses ONLY the 'results' part of the response (user details without token)
   factory UserModel.fromJson(Map<String, dynamic> json) {
     return UserModel(
       id: ParserHelper.getString(json['id']),
@@ -86,6 +90,33 @@ class UserModel {
       state: ParserHelper.getString(json['state']),
       country: ParserHelper.getString(json['country']),
       postalCode: ParserHelper.getString(json['postal_code']),
+      token: null, // Token not in 'results' – set later
+    );
+  }
+
+  /// Create a new instance with updated token (immutable pattern)
+  UserModel copyWith({String? token}) {
+    return UserModel(
+      id: id,
+      firstName: firstName,
+      lastName: lastName,
+      email: email,
+      role: role,
+      phoneNumber: phoneNumber,
+      addressLine1: addressLine1,
+      addressLine2: addressLine2,
+      addressLine3: addressLine3,
+      status: status,
+      profileUrl: profileUrl,
+      license: license,
+      vatRate: vatRate,
+      workExperience: workExperience,
+      workVehicle: workVehicle,
+      city: city,
+      state: state,
+      country: country,
+      postalCode: postalCode,
+      token: token ?? this.token,
     );
   }
 
@@ -110,19 +141,16 @@ class UserModel {
       'state': state,
       'country': country,
       'postal_code': postalCode,
+      if (token != null) 'token': token, // Optional in serialization
     };
   }
 }
 
-/// Nested License model
 class License {
   final String backImage;
   final String frontImage;
 
-  License({
-    required this.backImage,
-    required this.frontImage,
-  });
+  License({required this.backImage, required this.frontImage});
 
   factory License.fromJson(Map<String, dynamic> json) {
     return License(
@@ -131,10 +159,8 @@ class License {
     );
   }
 
-  Map<String, dynamic> toJson() {
-    return {
-      'back_image': backImage,
-      'front_image': frontImage,
-    };
-  }
+  Map<String, dynamic> toJson() => {
+    'back_image': backImage,
+    'front_image': frontImage,
+  };
 }

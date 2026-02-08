@@ -1,9 +1,12 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:lock_smith_car_service/core/constants/app_url.dart';
 import 'package:lock_smith_car_service/core/utils/show_snackbar.dart';
 import 'package:lock_smith_car_service/presentation/controllers/common_controller/post_controller.dart';
+import 'package:lock_smith_car_service/presentation/controllers/login_controller.dart';
 import 'package:lock_smith_car_service/presentation/widgets/custom_rich_text.dart';
 import 'package:lock_smith_car_service/routes/app_routes.dart';
 import '../../../core/constants/app_colors.dart';
@@ -21,15 +24,13 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  
-  
-  final loginController=Get.find<BasePostController>();
+  final _formKey = GlobalKey<FormState>();
 
+  final loginController = Get.find<LoginController>();
 
-  final emailTEController=TextEditingController();
-  final passwordTEController=TextEditingController();
+  final emailTEController = TextEditingController();
+  final passwordTEController = TextEditingController();
 
-  
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -44,103 +45,104 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: ConstrainedBox(
                   constraints: BoxConstraints(minHeight: constraints.maxHeight),
                   child: IntrinsicHeight(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const SizedBox(height: 100),
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const SizedBox(height: 100),
 
-                        buildTitleSubTitle(
-                          "Sign in to your account",
-                          "Welcome Back! Please enter your details.",
-                        ),
-
-                        const SizedBox(height: 32),
-
-                        Text("Email Address", style: AppTextStyle.body_1_16()),
-                        const SizedBox(height: 8),
-                        CustomTextField(
-                          controller: emailTEController,
-                          hintText: "Enter Email",
-                          borderRadius: 7,
-                          prefixIcon: SvgPicture.asset(Assets.icons.icon),
-                          borderColor: Colors.black,
-                        ),
-
-                        const SizedBox(height: 20),
-
-                        Text("Password", style: AppTextStyle.body_1_16()),
-                        const SizedBox(height: 8),
-                        CustomTextField(
-                          controller: passwordTEController,
-                          hintText: "Password",
-                          borderRadius: 7,
-                          prefixIcon: SvgPicture.asset(Assets.icons.lock),
-                          borderColor: Colors.black,
-                          isPassword: true,
-                        ),
-
-                        const SizedBox(height: 12),
-
-                        Align(
-                          alignment: Alignment.topRight,
-                          child: CustomRichText(
-                            parts: [
-                              TextPart(
-                                text: "Forgot Password?",
-                                style: AppTextStyle.body_2_14(color: AppColors.red500),
-                                onTap: () {
-
-                                  Get.toNamed(AppRoutes.forgetPass);
-                                },
-                              ),
-                            ],
+                          buildTitleSubTitle(
+                            "Sign in to your account",
+                            "Welcome Back! Please enter your details.",
                           ),
-                        ),
 
-                        const SizedBox(height: 40),
+                          const SizedBox(height: 32),
 
-                        GetBuilder<BasePostController>(builder: (controller){
-
-                          return CustomButton(
-                              isLoading: controller.isLoading,
-                              text: "Sign In",
-                              onPressed:_signInHandler
-                          );
-                        }),
-
-                        const SizedBox(height: 24),
-
-
-
-                        Align(
-                          alignment: Alignment.center,
-                          child: CustomRichText(
-                            parts: [
-                              TextPart(
-                                text: "Don’t have an account? ",
-                                style: AppTextStyle.body_2_14(color: Colors.black),
-
-                              ),
-                              TextPart(
-                                text: "Sign Up",
-                                style: AppTextStyle.body_2_14(color: AppColors.red500),
-                                onTap: () {
-                                  Get.toNamed(AppRoutes.signup);
-                                },
-                              ),
-                            ],
+                          Text(
+                            "Email Address",
+                            style: AppTextStyle.body_1_16(),
                           ),
-                        ),
+                          const SizedBox(height: 8),
+                          CustomTextField(
+                            controller: emailTEController,
+                            hintText: "Enter Email",
+                            borderRadius: 7,
+                            prefixIcon: SvgPicture.asset(Assets.icons.icon),
+                            borderColor: Colors.black,
+                          ),
 
+                          const SizedBox(height: 20),
 
+                          Text("Password", style: AppTextStyle.body_1_16()),
+                          const SizedBox(height: 8),
+                          CustomTextField(
+                            controller: passwordTEController,
+                            hintText: "Password",
+                            borderRadius: 7,
+                            prefixIcon: SvgPicture.asset(Assets.icons.lock),
+                            borderColor: Colors.black,
+                            isPassword: true,
+                          ),
 
+                          const SizedBox(height: 12),
 
+                          Align(
+                            alignment: Alignment.topRight,
+                            child: CustomRichText(
+                              parts: [
+                                TextPart(
+                                  text: "Forgot Password?",
+                                  style: AppTextStyle.body_2_14(
+                                    color: AppColors.red500,
+                                  ),
+                                  onTap: () {
+                                    Get.toNamed(AppRoutes.forgetPass);
+                                  },
+                                ),
+                              ],
+                            ),
+                          ),
 
+                          const SizedBox(height: 40),
 
+                          GetBuilder<LoginController>(
+                            builder: (controller) {
+                              return CustomButton(
+                                isLoading: controller.isLoading,
+                                text: "Sign In",
+                                onPressed: _signInHandler,
+                              );
+                            },
+                          ),
 
+                          const SizedBox(height: 24),
 
-                      ],
+                          Align(
+                            alignment: Alignment.center,
+                            child: CustomRichText(
+                              parts: [
+                                TextPart(
+                                  text: "Don’t have an account? ",
+                                  style: AppTextStyle.body_2_14(
+                                    color: Colors.black,
+                                  ),
+                                ),
+                                TextPart(
+                                  text: "Sign Up",
+                                  style: AppTextStyle.body_2_14(
+                                    color: AppColors.red500,
+                                  ),
+                                  onTap: () {
+                                    Get.toNamed(AppRoutes.signup);
+                                  },
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -152,40 +154,25 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-
   /// login handler============================
 
-  void _signInHandler() async{
+  void _signInHandler() async {
+    String email = emailTEController.text.trim();
+    String password = passwordTEController.text.trim();
 
-
-    Map<String,dynamic>body={
-
-      "email" : emailTEController.text,
-      "password": passwordTEController.text
-
-    };
-
-    bool result =await loginController.postData(url: AppUrl.login, body: body);
-
-    if(result){
-
-      Get.toNamed(AppRoutes.otherInformation);
-
-
-    }else{
-      SnackbarService.error(loginController.errorMessage ?? "Something went Wrong");
+    if (email.trim().isEmpty || password.trim().isEmpty) {
+      SnackbarService.error("Email and password are required");
+      return;
     }
 
+    bool result = await loginController.login(email: email, password: password);
 
+    if (result) {
+      Get.toNamed(AppRoutes.otherInformation);
+    } else {
+      SnackbarService.error(
+        loginController.errorMessage ?? "Something went Wrong",
+      );
+    }
   }
-
-
-
-
-  
-  
-  
-  
-
-
 }

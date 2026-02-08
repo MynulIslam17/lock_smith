@@ -23,6 +23,7 @@ import 'package:lock_smith_car_service/presentation/pages/splash/splash_screen.d
 import 'package:get/get.dart';
 import 'package:lock_smith_car_service/presentation/widgets/common/main_bottom_nav.dart';
 
+import '../presentation/bindings/auth/auth_bindings.dart';
 import 'app_routes.dart';
 
 abstract class AppPages {
@@ -36,7 +37,7 @@ abstract class AppPages {
     GetPage(name: AppRoutes.home, page:()=> HomeScreen()),
 
     /// auth ========
-    GetPage(name: AppRoutes.login, page:()=> LoginScreen()),
+    GetPage(name: AppRoutes.login, page:()=> LoginScreen(),binding: AuthBindings()),
     GetPage(name: AppRoutes.signup, page:()=> SignupScreen()),
     GetPage(name: AppRoutes.forgetPass, page:()=> ForgetPass()),
     GetPage(name: AppRoutes.resetPass, page:()=> ResetPasswordScreen()),

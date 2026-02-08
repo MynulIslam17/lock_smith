@@ -417,7 +417,6 @@ class _InProgressJobDetailsState extends State<InProgressJobDetails> {
       ),
     );
   }
-
   Widget _buildDashedContainer({
     required int index,
     double height = 100,
@@ -427,73 +426,81 @@ class _InProgressJobDetailsState extends State<InProgressJobDetails> {
     Color btnColor = AppColors.red500,
   }) {
     return DottedBorder(
+      // Ensure this matches the version 2.x/3.x style
       borderType: BorderType.RRect,
       radius: const Radius.circular(8),
-      dashPattern: [6, 4],
+      dashPattern: const [6, 4],
       strokeWidth: 2,
       color: borderColor,
       child: Container(
-        height: images[index] != null ? 200 : 100,
+        // Use minHeight or fixed height to avoid layout issues
+        constraints: BoxConstraints(
+          minHeight: height,
+        ),
         width: double.infinity,
         child: images[index] != null
             ? Stack(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: Image.file(
-                      images[index]!,
-                      width: double.infinity,
-                      height: double.infinity,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                  Positioned(
-                    top: 8,
-                    right: 8,
-                    child: GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          images[index] = null;
-                        });
-                      },
-                      child: Container(
-                        padding: EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          color: Colors.red,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(Icons.close, color: Colors.white, size: 20),
-                      ),
-                    ),
-                  ),
-                ],
-              )
-            : Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Text(text, style: AppTextStyle.body_2_14()),
-                  ),
-                  const SizedBox(height: 10),
-                  ElevatedButton.icon(
-                    onPressed: () => showImageSourceDialog(index),
-                    label: Text(btnText),
-                    icon: Icon(Icons.add),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: btnColor,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                    ),
-                  ),
-                ],
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Image.file(
+                images[index]!,
+                width: double.infinity,
+                height: 200, // Fixed height for preview
+                fit: BoxFit.cover,
               ),
+            ),
+            Positioned(
+              top: 8,
+              right: 8,
+              child: GestureDetector(
+                onTap: () {
+                  setState(() {
+                    images[index] = null;
+                  });
+                },
+                child: Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: const BoxDecoration(
+                    color: Colors.red,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.close, color: Colors.white, size: 20),
+                ),
+              ),
+            ),
+          ],
+        )
+            : Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const SizedBox(height: 10),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Text(text,
+                style: AppTextStyle.body_2_14(),
+                textAlign: TextAlign.center,
+              ),
+            ),
+            const SizedBox(height: 10),
+            ElevatedButton.icon(
+              onPressed: () => showImageSourceDialog(index),
+              label: Text(btnText),
+              icon: const Icon(Icons.add),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: btnColor,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(6),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
+        ),
       ),
     );
   }
-
   Widget _buildServiceImageSection(String title, String imageUrl) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

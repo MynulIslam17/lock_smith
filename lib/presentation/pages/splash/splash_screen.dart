@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lock_smith_car_service/presentation/controllers/auth/auth_controller.dart';
 
 
 import '../../../core/constants/app_colors.dart';
@@ -18,6 +19,8 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen> {
 
+  final authController=Get.find<AuthController>();
+
   @override
   void initState() {
     // TODO: implement initState
@@ -26,13 +29,23 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
 
+
+
+
   void _moveToNextPage ()async{
 
 
-    await Future.delayed(Duration(seconds: 4));
+    await Future.delayed(Duration(seconds: 3));
 
 
-    Get.offNamed(AppRoutes.signup);
+    bool isLogin= authController.isLoggedIn;
+
+
+    if(!isLogin){
+      Get.offAllNamed(AppRoutes.otherInformation);
+    }else{
+      Get.offAllNamed(AppRoutes.login);
+    }
 
 
 
