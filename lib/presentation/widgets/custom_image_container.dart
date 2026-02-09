@@ -15,8 +15,8 @@ class CustomCachedImage extends StatelessWidget {
 
   const CustomCachedImage({
     super.key,
-    this.imageUrl,      // Optional
-    this.imageFile,     // Optional
+    this.imageUrl,      // works for image url
+    this.imageFile,     // also works for file
     this.height,
     this.width,
     this.borderRadius = 12.0,
@@ -69,6 +69,7 @@ class CustomCachedImage extends StatelessWidget {
     return Shimmer.fromColors(
       baseColor: Colors.grey[300]!,
       highlightColor: Colors.grey[100]!,
+      direction: ShimmerDirection.rtl,
       child: Container(
         height: height,
         width: width,

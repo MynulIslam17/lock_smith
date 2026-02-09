@@ -105,7 +105,9 @@ class _MyJobsScreenState extends State<MyJobsScreen>    with TickerProviderState
                 SizedBox(height: 16),
                 CustomTextField(
                   hintText: "Search jobs",
-                  prefixIcon: Icon(Icons.search),
+
+                  prefixIcon: Icon(Icons.search,color: Colors.red,),
+
                 ),
               ],
             ),

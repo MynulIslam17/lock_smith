@@ -1,22 +1,29 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:lock_smith_car_service/core/utils/date_parser.dart';
+import 'package:lock_smith_car_service/data/all_jobs_model.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_text_style.dart';
 import 'custom_button.dart';
 
 class JobCard extends StatelessWidget {
+
+
   const JobCard({
     super.key,
-    required this.selectedDay,
-    required this.onTap
+
+    required this.onTap,
+    required this.job,
 
 
 
   });
 
-  final DateTime ? selectedDay;
+
   final VoidCallback onTap;
+  final  Job  job;
+
 
 
 
@@ -38,11 +45,11 @@ class JobCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    "Posted 4 hours ago",
+                    job.postedAgo,
                     style: AppTextStyle.body_4_10(),
                   ),
                   Text(
-                    "3d: 12h: 20m",
+                    "Time left :${job.countDown}",
                     style: AppTextStyle.body_4_10(
                       color: AppColors.red500,
                     ),
@@ -59,7 +66,7 @@ class JobCard extends StatelessWidget {
                     AppTextStyle.sub_h4_16(color: Colors.black),
                   ),
                   Text(
-                    "101",
+                    job.vrn,
                     style:
                     AppTextStyle.sub_h4_16(color: Colors.black),
                   ),
@@ -75,7 +82,7 @@ class JobCard extends StatelessWidget {
                     AppTextStyle.sub_h4_16(color: Colors.black),
                   ),
                   Text(
-                    "BMW",
+                    job.discovered,
                     style:
                     AppTextStyle.sub_h4_16(color: Colors.black),
                   ),
@@ -86,12 +93,12 @@ class JobCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    "TECHNICIAN:",
+                    "Company:",
                     style:
                     AppTextStyle.sub_h4_16(color: Colors.black),
                   ),
                   Text(
-                    "Imran khan",
+                    job.company?.company_name ?? "N/A",
                     style:
                     AppTextStyle.sub_h4_16(color: Colors.black),
                   ),
@@ -107,7 +114,7 @@ class JobCard extends StatelessWidget {
                     AppTextStyle.sub_h4_16(color: Colors.black),
                   ),
                   Text(
-                    "demra,dhaka",
+                    job.location,
                     style:
                     AppTextStyle.sub_h4_16(color: Colors.black),
                   ),
@@ -122,10 +129,7 @@ class JobCard extends StatelessWidget {
                     style:
                     AppTextStyle.sub_h4_16(color: Colors.black),
                   ),
-                  Text(
-                    selectedDay != null
-                        ? '${selectedDay!.day}-${selectedDay!.month}-${selectedDay!.year}'
-                        : "2-02-26",
+                  Text(DateParserHelper.toFriendlyDate(job.dateLine),
                     style: AppTextStyle.sub_h4_16(
                       color: AppColors.red500,
                       //  fontWeight: FontWeight.bold,

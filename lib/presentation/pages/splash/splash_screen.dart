@@ -32,23 +32,23 @@ class _SplashScreenState extends State<SplashScreen> {
 
 
 
-  void _moveToNextPage ()async{
+  void _moveToNextPage() async {
+    try {
+      ///1. Attempt to load/refresh user session (validates token + fetches user data)
+      await authController.loadUserData();
 
-
-    await Future.delayed(Duration(seconds: 3));
-
-
-    bool isLogin= authController.isLoggedIn;
-
-
-    if(isLogin){
-      Get.offAllNamed(AppRoutes.otherInformation);
-    }else{
+     await Future.delayed(Duration(seconds: 3));
+      /// 2. Check actual login state AFTER validation
+      if (authController.isLoggedIn) {
+        Get.offAllNamed(AppRoutes.bottomNav);
+      } else {
+        Get.offAllNamed(AppRoutes.login);
+      }
+    } catch (e) {
+      /// 3. Handle expired/invalid tokens gracefully
+      authController.logout(); // Clear stale data
       Get.offAllNamed(AppRoutes.login);
     }
-
-
-
   }
 
 

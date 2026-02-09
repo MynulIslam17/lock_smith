@@ -168,7 +168,7 @@ class _LoginScreenState extends State<LoginScreen> {
     bool result = await loginController.login(email: email, password: password);
 
     if (result) {
-      Get.toNamed(AppRoutes.otherInformation);
+      Get.offAllNamed(AppRoutes.bottomNav);
     } else {
       SnackbarService.error(
         loginController.errorMessage ?? "Something went Wrong",

@@ -36,6 +36,7 @@ dependencies:
   intl: ^0.20.2
   intl_phone_field: ^3.2.0
   email_validator: ^3.0.0
+  lottie: ^3.1.2
 
 
 
