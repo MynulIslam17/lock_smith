@@ -127,26 +127,26 @@ class _MyJobsScreenState extends State<MyJobsScreen>    with TickerProviderState
                     onTap: (){
 
                       if(status==jobStatus.reqPending){
-                        Get.toNamed(AppRoutes.inProgressJobDetails,arguments: jobStatus.reqPending);
+                        Get.toNamed(AppRoutes.myAttemptJobDetails,arguments: jobStatus.reqPending);
                       }
 
                       else if(status==jobStatus.inProgress){
 
-                        Get.toNamed(AppRoutes.inProgressJobDetails,arguments: jobStatus.inProgress);
+                        Get.toNamed(AppRoutes.myAttemptJobDetails,arguments: jobStatus.inProgress);
 
                       }else if(status==jobStatus.completed){
 
-                        Get.toNamed(AppRoutes.inProgressJobDetails,arguments: jobStatus.completed);
+                        Get.toNamed(AppRoutes.myAttemptJobDetails,arguments: jobStatus.completed);
 
 
 
                       }else if(status==jobStatus.incompleted){
 
-                        Get.toNamed(AppRoutes.inProgressJobDetails,arguments: jobStatus.incompleted);
+                        Get.toNamed(AppRoutes.myAttemptJobDetails,arguments: jobStatus.incompleted);
 
                       }else{
 
-                        Get.toNamed(AppRoutes.inProgressJobDetails,arguments: jobStatus.rejected);
+                        Get.toNamed(AppRoutes.myAttemptJobDetails,arguments: jobStatus.rejected);
 
                       }
 

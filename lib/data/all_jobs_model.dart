@@ -237,7 +237,7 @@ class Company {
 
     return Company(
       id: ParserHelper.getString(json['_id'], defaultValue: 'N/A'),
-      company_name: ParserHelper.getString(json['company_name'], defaultValue: 'N/A'),
+      company_name: ParserHelper.getString(json['company_name']),
       email: ParserHelper.getString(json['email']),
       role: ParserHelper.getString(json['role']),
       profileUrl: _sanitizeUrl(ParserHelper.getString(

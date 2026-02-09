@@ -130,7 +130,7 @@ class KeySourceCard extends StatelessWidget {
                 style: AppTextStyle.body_2_14(
                   color: AppColors.black300,
                 ),
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
             ),

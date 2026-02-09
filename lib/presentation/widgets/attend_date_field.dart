@@ -50,7 +50,7 @@ class AttendDateField extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 value,
-                style: AppTextStyle.body_2_14(
+                style: AppTextStyle.body_4_10(
                   color: AppColors.black300,
                 ),
               ),

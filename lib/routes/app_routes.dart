@@ -25,7 +25,7 @@ abstract class AppRoutes {
 
   /// my job======================
   static const jobDetails="/jobDetails";
-  static const inProgressJobDetails="/inProgressJobDetails";
+  static const myAttemptJobDetails="/myAttemptJobDetails";
   static const personalInfo="/personalInfo";
   static const settingScreen="/settingScreen";
 

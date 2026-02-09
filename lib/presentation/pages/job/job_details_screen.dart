@@ -2,10 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_navigation/src/extension_navigation.dart';
+import 'package:lock_smith_car_service/core/utils/date_parser.dart';
+import 'package:lock_smith_car_service/core/utils/show_snackbar.dart';
 import 'package:lock_smith_car_service/presentation/widgets/car_info_card.dart';
 import 'package:lock_smith_car_service/presentation/widgets/custom_button.dart';
 import 'package:lock_smith_car_service/presentation/widgets/custom_text_field.dart';
+import 'package:lottie/lottie.dart';
 
+import '../../../data/all_jobs_model.dart';
 import '../../../gen/assets.gen.dart';
 import '../../widgets/attend_date_field.dart';
 import '../../widgets/client_info.dart';
@@ -22,9 +26,85 @@ class JobDetailsScreen extends StatefulWidget {
 }
 
 class _JobDetailsScreenState extends State<JobDetailsScreen> {
+
+
+  Job ? _job;
+
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+
+    var args=Get.arguments;
+
+    if(args is Job){
+      _job=args;
+    }else{
+      SnackbarService.error("Job data missing. Returning to jobs list");
+      Future.delayed(Duration(seconds: 2),()=>Get.back());
+    }
+
+
+
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+
+    // ✅ HANDLE MISSING JOB
+
+
+    if(_job==null){ /// when no job found this  section will show
+      return Scaffold(
+        backgroundColor: Colors.white,
+        appBar: AppBar(
+          title: Text("Job Details"),
+          leading:IconButton(onPressed: (){Get.back();}, icon: Icon(Icons.arrow_back_ios)
+        ),
+        ),
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.error, size: 64, color: Colors.red),
+              SizedBox(height: 16),
+
+              Lottie.asset(
+                "assets/lottie/empty.json",
+                width: 200,
+                height: 200
+              ),
+              const SizedBox(height: 10,),
+              Text(
+                "Job not found",
+                style: AppTextStyle.sub_h4_16(color: AppColors.red500),
+              ),
+              SizedBox(height: 8),
+              Text("Please go back and select a valid job",style: AppTextStyle.body_3_12(color: Colors.black),),
+              SizedBox(height: 24),
+              CustomButton(
+                width: 120,
+                height: 49,
+                text: "Go Back",
+                onPressed: (){
+
+                  Get.back();
+                },
+              )
+            ],
+          ),
+        ),
+
+
+      );
+    }
+
+
+    final job=_job;
+    final company=_job?.company;
+
+    return Scaffold(  /// if job found then show this section
       backgroundColor: Colors.white,
       body: SafeArea(
         child: CustomScrollView(
@@ -64,9 +144,9 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                   children: [
                     // Client Info
                     ClientInfo(
-                      name: "Toyota Romford",
-                      address: "Rangpur BD",
-                      imageUrl: "assets/images/profile.jpg",
+                      name: job?.company?.company_name ?? job?.company?.email?.split('@').first ?? "Unknown Company",
+                      address: job?.location ?? "Unknown",
+                      imageUrl: job?.company?.profileUrl ?? "",
                       providerBidPrice: "1000",
                     ),
                     const SizedBox(height: 28),
@@ -77,8 +157,8 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                       children: [
                         Expanded(
                           child: AttendDateField(
-                            label: "Attend Date",
-                            value: '12 Jan 2025',
+                            label: "Post Date",
+                            value:job?.postedAgo ?? "",
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -94,21 +174,21 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
 
                     /// Job Details Card
                     CarInfoCard(
-                      vrn: "Api",
-                      vin: "Api",
-                      make: "value",
-                      model: "value",
-                      jobType: "Spare Key Job",
-                      keyType: "Standard Key",
+                      vrn: job?.vrn ?? "",
+                      vin: job?.vin ?? "",
+                      make:job?.discovered ?? "",
+                      model: job?.model ?? "",
+                      jobType: job?.jobType ?? "",
+                      keyType: job?.keyType ?? "",
                     ),
 
                     const SizedBox(height: 20),
 
                     ///key source
                     KeySourceCard(
-                      keySourceValue: "101",
-                      stockLotNo: "404",
-                      poNo: "404",
+                      keySourceValue: job?.keySource ?? "",
+                      stockLotNo: job?.stockNo ?? "" ,
+                      poNo: job?.purchaseOrderNo ?? "",
                     ),
 
                     const SizedBox(height: 28),
@@ -123,7 +203,9 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                     const SizedBox(height: 12),
 
                     Container(
-                      padding: EdgeInsets.all(16),
+                      width: double.infinity,
+
+                        padding: EdgeInsets.symmetric(vertical: 20,horizontal: 10),
                       decoration: BoxDecoration(
                         color: Colors.grey.withOpacity(0.2),
                         borderRadius: BorderRadius.circular(10),
@@ -133,7 +215,8 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                         ),
                       ),
                       child: Text(
-                        "will be distracted by the readable content of a page when looking at its layout. Normal distribution of letters..will be distracted by the readable content of a page when looking at its layout. Normal distribution of letterwill be distracted by the readable content of a page when looking at its layout. Normal distribution of letterwill be distracted by the readable content of a page when looking at its layout. Normal distribution of letter",
+
+                         "N/A",
                         style: AppTextStyle.body_2_14(
                           color: AppColors.black400,
                         ),

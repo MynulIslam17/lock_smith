@@ -11,7 +11,7 @@ import 'package:lock_smith_car_service/presentation/pages/auth/pin_code_screen.d
 import 'package:lock_smith_car_service/presentation/pages/auth/reset_password_screen.dart';
 import 'package:lock_smith_car_service/presentation/pages/auth/signup_screen.dart';
 import 'package:lock_smith_car_service/presentation/pages/home/home_screen.dart';
-import 'package:lock_smith_car_service/presentation/pages/job/in_progress_job_details.dart';
+import 'package:lock_smith_car_service/presentation/pages/job/my_attempt_job_details.dart';
 import 'package:lock_smith_car_service/presentation/pages/job/job_details_screen.dart';
 import 'package:lock_smith_car_service/presentation/pages/profile/change_password_screen.dart';
 import 'package:lock_smith_car_service/presentation/pages/profile/job_invoice_screen.dart';
@@ -52,7 +52,7 @@ abstract class AppPages {
 
     /// MyJobs
     GetPage(name: AppRoutes.jobDetails, page:()=>JobDetailsScreen()),
-    GetPage(name: AppRoutes.inProgressJobDetails, page:()=>InProgressJobDetails()),
+    GetPage(name: AppRoutes.myAttemptJobDetails, page:()=>MyAttemptJobDetails()),
 
 
     //// profile

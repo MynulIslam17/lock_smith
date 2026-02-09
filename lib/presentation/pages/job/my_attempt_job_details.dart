@@ -18,14 +18,14 @@ import 'package:lock_smith_car_service/presentation/widgets/custom_imagepicker.d
 
 import '../../widgets/key_source_card.dart';
 
-class InProgressJobDetails extends StatefulWidget {
-  const InProgressJobDetails({super.key});
+class MyAttemptJobDetails extends StatefulWidget {
+  const MyAttemptJobDetails({super.key});
 
   @override
-  State<InProgressJobDetails> createState() => _InProgressJobDetailsState();
+  State<MyAttemptJobDetails> createState() => _MyAttemptJobDetailsState();
 }
 
-class _InProgressJobDetailsState extends State<InProgressJobDetails> {
+class _MyAttemptJobDetailsState extends State<MyAttemptJobDetails> {
   List<String> _incompleteReason = [
     "Unable to Complete (Main Dealer)",
     "Unable to Complete(Don't have tools/equipment)",
