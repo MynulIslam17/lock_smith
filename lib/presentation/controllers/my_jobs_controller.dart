@@ -9,6 +9,7 @@ class MyJobsController extends GetxController {
   JobDataResponse? _jobDataResponse;
   bool _isLoading = false;
   String? _errorMessage;
+  String? _currentStatus; ///this chack result  match with selected tabs
 
   // Public getters (safe access)
   bool get isLoading => _isLoading;
@@ -28,11 +29,18 @@ class MyJobsController extends GetxController {
     _isLoading = true;
     _errorMessage = null;
     _jobDataResponse = null;
+    _currentStatus=status;
     update(); // Notify UI about loading state
 
     try {
       NetworkResponse response = await Get.find<NetworkCaller>()
           .getRequest(url: AppUrl.myJobs(status));
+
+      /// IGNORE stale responses from previous tabs
+      if(_currentStatus!=status){
+        return;
+      }
+
 
       if (response.isSuccess && response.body != null) {
         _jobDataResponse = JobDataResponse.fromJson(response.body!);
@@ -42,11 +50,14 @@ class MyJobsController extends GetxController {
         _errorMessage = response.errorMessage ?? "Failed to load jobs";
       }
     } catch (e, stackTrace) {
+      if(_currentStatus!=status) return;
+
       //  Handle network/other errors with logging
       _errorMessage = 'Network error. Please try again.';
       print('Error fetching jobs: $e');
       print('Stack trace: $stackTrace');
     } finally {
+      if(_currentStatus!=status) return;
       _isLoading = false;
       update(); // Notify UI that loading finished
     }
