@@ -1,19 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
 import 'package:lock_smith_car_service/core/constants/app_text_style.dart';
 import 'package:lock_smith_car_service/core/utils/status.dart';
-import 'package:lock_smith_car_service/presentation/widgets/attend_date_field.dart';
-import 'package:lock_smith_car_service/presentation/widgets/custom_image_container.dart';
+import 'package:lock_smith_car_service/presentation/controllers/my_jobs_controller.dart';
 import 'package:lock_smith_car_service/presentation/widgets/custom_text_field.dart';
-import 'package:lock_smith_car_service/presentation/widgets/job_card.dart';
 import 'package:lock_smith_car_service/routes/app_routes.dart';
-
-
+import 'package:lottie/lottie.dart';
 import '../../../core/constants/app_colors.dart';
-import '../../../gen/assets.gen.dart';
-import '../../widgets/custom_button.dart';
 import '../../widgets/custom_tabbar.dart';
 import '../../widgets/job_status_card.dart';
 
@@ -24,14 +18,68 @@ class MyJobsScreen extends StatefulWidget {
   State<MyJobsScreen> createState() => _MyJobsScreenState();
 }
 
-class _MyJobsScreenState extends State<MyJobsScreen>    with TickerProviderStateMixin {
-
+class _MyJobsScreenState extends State<MyJobsScreen> with TickerProviderStateMixin {
+  final myJobsController = Get.find<MyJobsController>();
   late TabController _tabController;
+
+  // ✅ SINGLE SOURCE OF TRUTH: Define tabs ONCE using your enum
+  static const List<jobStatus> _tabs = [
+    jobStatus.pending,
+    jobStatus.inProgress,
+    jobStatus.completed,
+    jobStatus.incompleted,
+    jobStatus.rejected,
+  ];
+
+  // ✅ Helper: Get display label for tab bar pills
+  String _getTabLabel(jobStatus status) {
+    switch (status) {
+      case jobStatus.pending: return 'Req Pending';
+      case jobStatus.inProgress: return 'In progress';
+      case jobStatus.completed: return 'Completed';
+      case jobStatus.incompleted: return 'Incomplete';
+      case jobStatus.rejected: return 'Rejected';
+    }
+  }
+
+  // ✅ Helper: Get header label for job count
+  String _getHeaderLabel(jobStatus status) {
+    switch (status) {
+      case jobStatus.pending: return 'Total Req Pending';
+      case jobStatus.inProgress: return 'Total In progress';
+      case jobStatus.completed: return 'Total Completed';
+      case jobStatus.incompleted: return 'Total Incomplete';
+      case jobStatus.rejected: return 'Total Req Rejected';
+    }
+  }
+
+  // Helper: Convert API status string → enum
+  jobStatus _mapStatusStringToEnum(String status) {
+    switch (status.toLowerCase()) {
+      case 'pending': return jobStatus.pending;
+      case 'in_progress': return jobStatus.inProgress;
+      case 'completed': return jobStatus.completed;
+      case 'incomplete':
+      case 'in_completed': return jobStatus.incompleted;
+      case 'rejected': return jobStatus.rejected;
+      default: return jobStatus.pending;
+    }
+  }
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 5, vsync: this);
+    _tabController = TabController(length: _tabs.length, vsync: this);
+
+    _tabController.addListener(() {
+      if (!_tabController.indexIsChanging) {
+        _fetchJobsForTab(_tabController.index);
+
+
+        setState(() {});
+      }
+    });
+    _fetchJobsForTab(0); // Initial load
   }
 
   @override
@@ -40,157 +88,205 @@ class _MyJobsScreenState extends State<MyJobsScreen>    with TickerProviderState
     super.dispose();
   }
 
+  void _fetchJobsForTab(int index) {
+    final status = _tabs[index];
+    myJobsController.fetchJobs(getJobStatus(status));
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-
       backgroundColor: Colors.white,
       body: SafeArea(
         child: NestedScrollView(
-          headerSliverBuilder: (context, innerBoxIsScrolled) {
-            return [
-              // Collapsing App Bar (title only, no tab bar)
-              SliverAppBar(
-                title: Text('My Jobs'),
-                centerTitle: true,
-                pinned: false, // allows it to scroll away
-                floating: true,
-                snap: false,
-                backgroundColor: Colors.white,
-                surfaceTintColor: Colors.transparent,
-                expandedHeight: 60, // optional: give some height for better collapse
-              ),
-        
-              // Pinned TabBar as a separate sliver
-              SliverPersistentHeader(
-                pinned: true,
-                delegate: _SliverTabBarDelegate(
-                  child: Container(
-                    color: Colors.white,
-                    child: CustomPillTabBar(tabController: _tabController),
+          headerSliverBuilder: (context, innerBoxIsScrolled) => [
+            SliverAppBar(
+              title: const Text('My Jobs'),
+              centerTitle: true,
+              pinned: false,
+              floating: true,
+              backgroundColor: Colors.white,
+              surfaceTintColor: Colors.transparent,
+              expandedHeight: 60,
+            ),
+            SliverPersistentHeader(
+              pinned: true,
+              delegate: _SliverTabBarDelegate(
+                child: Container(
+                  color: Colors.white,
+                  child: CustomPillTabBar(
+                    tabController: _tabController,
+                    tabs: _tabs.map((status) => _getTabLabel(status)).toList(),
                   ),
                 ),
               ),
-            ];
-          },
-          body: TabBarView(
-            controller: _tabController,
-            children: [
-        
-              _buildJobList(6, jobStatus.reqPending,"Total Req Pending"),
-              _buildJobList(4, jobStatus.inProgress,"Total In progress"),
-              _buildJobList(6, jobStatus.completed,"Total Completed"),
-              _buildJobList(2, jobStatus.incompleted,"Total Incomplete"),
-              _buildJobList(1, jobStatus.rejected,"Total Req Rejected"),
-        
-            ],
+            ),
+          ],
+
+          body: Builder(
+            builder: (context) {
+              final currentStatus = _tabs[_tabController.index];
+              final headerLabel = _getHeaderLabel(currentStatus);
+              return _buildJobList(currentStatus, headerLabel);
+            },
           ),
         ),
       ),
     );
   }
 
-  Widget _buildJobList(int count, jobStatus status, String label) {
-    return CustomScrollView(
-      slivers: [
-        // Header section with internal padding
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text("$label ($count)", style: AppTextStyle.sub_h3_18()),
-                SizedBox(height: 16),
-                CustomTextField(
-                  hintText: "Search jobs",
-
-                  prefixIcon: Icon(Icons.search,color: Colors.red,),
-
-                ),
-              ],
-            ),
-          ),
-        ),
-
-        // List with horizontal padding only (vertical spacing via card margin)
-        SliverPadding(
-          padding: EdgeInsets.symmetric(horizontal: 10),
-          sliver: SliverList(
-            delegate: SliverChildBuilderDelegate(
-                  (context, index) {
-                return Padding(
-                  padding: EdgeInsets.only(bottom: 12), // vertical spacing
-                  child: JobStatusCard(
-                    status:status ,
-                    onTap: (){
-
-                      if(status==jobStatus.reqPending){
-                        Get.toNamed(AppRoutes.myAttemptJobDetails,arguments: jobStatus.reqPending);
-                      }
-
-                      else if(status==jobStatus.inProgress){
-
-                        Get.toNamed(AppRoutes.myAttemptJobDetails,arguments: jobStatus.inProgress);
-
-                      }else if(status==jobStatus.completed){
-
-                        Get.toNamed(AppRoutes.myAttemptJobDetails,arguments: jobStatus.completed);
+  Widget _buildJobList(jobStatus status, String label) {
+    return GetBuilder<MyJobsController>(builder: (controller) {
+      final jobs = controller.myJobs;
 
 
-
-                      }else if(status==jobStatus.incompleted){
-
-                        Get.toNamed(AppRoutes.myAttemptJobDetails,arguments: jobStatus.incompleted);
-
-                      }else{
-
-                        Get.toNamed(AppRoutes.myAttemptJobDetails,arguments: jobStatus.rejected);
-
-                      }
-
-
-
-
-                    },
-
+      return CustomScrollView(
+        slivers: [
+          // Header (always visible)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "$label (${controller.isLoading ? "_" : jobs.length})",
+                    style: AppTextStyle.sub_h3_18(),
                   ),
-                );
-              },
-              childCount: count,
+                  const SizedBox(height: 16),
+                  CustomTextField(
+                    hintText: "Search jobs",
+                    prefixIcon: const Icon(Icons.search, color: Colors.red),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-      ],
-    );
+
+          // Content area states
+          if (controller.isLoading) ...[
+            SliverFillRemaining(
+              child: Center(child: SpinKitCircle(color: Colors.red)),
+            )
+          ] else if (!controller.isLoading && !controller.hasJobs) ...[
+            SliverFillRemaining(
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 20),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Lottie.asset('assets/lottie/empty.json', width: 250, height: 250),
+                    const SizedBox(height: 20),
+                    Text(
+                      'No jobs found',
+                      style: AppTextStyle.sub_h4_16(color: AppColors.red500),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ] else if (controller.errorMessage != null) ...[
+            SliverFillRemaining(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.error_outline, size: 64, color: Colors.red),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Failed to load jobs',
+                      style: AppTextStyle.body_2_14(color: AppColors.red500),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      controller.errorMessage!,
+                      style: AppTextStyle.body_4_10(color: Colors.grey),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 24),
+                    ElevatedButton(
+                      onPressed: () => _fetchJobsForTab(_tabController.index),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.red500,
+                        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
+                      ),
+                      child: const Text('Retry', style: TextStyle(color: Colors.white)),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ] else ...[
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              sliver: SliverList(
+                delegate: SliverChildBuilderDelegate(
+                      (context, index) {
+                    final job = jobs[index];
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: JobStatusCard(
+                        job: job,
+                        status: _mapStatusStringToEnum(job.status),
+                        onTap: (){
+                          if(status==jobStatus.pending){
+                            Get.toNamed(AppRoutes.myAttemptJobDetails,arguments: jobStatus.pending);
+                          }
+
+                          else if(status==jobStatus.inProgress){
+
+                            Get.toNamed(AppRoutes.myAttemptJobDetails,arguments: jobStatus.inProgress);
+
+                          }else if(status==jobStatus.completed){
+
+                            Get.toNamed(AppRoutes.myAttemptJobDetails,arguments: jobStatus.completed);
+
+
+
+                          }else if(status==jobStatus.incompleted){
+
+                            Get.toNamed(AppRoutes.myAttemptJobDetails,arguments: jobStatus.incompleted);
+
+                          }else{
+
+                            Get.toNamed(AppRoutes.myAttemptJobDetails,arguments: jobStatus.rejected);
+
+                          }
+
+
+
+                        },
+                      ),
+                    );
+                  },
+                  childCount: jobs.length,
+                ),
+              ),
+            ),
+          ]
+        ],
+      );
+    });
   }
-
-
 }
 
 class _SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
   final Widget child;
   final double height;
 
-  _SliverTabBarDelegate({
-    required this.child,
-    this.height = 55,
-  });
+  _SliverTabBarDelegate({required this.child, this.height = 55});
 
   @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
-    return SizedBox.expand(child: child);
-  }
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) =>
+      SizedBox.expand(child: child);
 
   @override
   double get maxExtent => height;
-
   @override
   double get minExtent => height;
-
   @override
-  bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) {
-    return false;
-  }
+  bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) => false;
 }

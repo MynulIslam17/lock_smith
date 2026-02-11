@@ -1,15 +1,22 @@
-enum jobStatus { reqPending, inProgress, completed, incompleted, rejected }
+enum jobStatus {
+  pending,
+  rejected,
+  inProgress,
+  completed,
+  incompleted,
+}
 
 
 String getJobStatus(jobStatus status){
 
   switch(status){
 
-    case  jobStatus.reqPending : return "Req Pending";
-    case jobStatus.inProgress : return "In Progress";
-    case jobStatus.completed : return "Completed";
-    case jobStatus.incompleted : return "Incompleted";
-    case jobStatus.rejected : return "Rejected";
+    case  jobStatus.pending : return "pending";
+    case jobStatus.inProgress : return "in_progress";
+    case jobStatus.completed : return "completed";
+    case jobStatus.incompleted : return "in_completed";
+    case jobStatus.rejected : return "rejected";
+
 
   }
 

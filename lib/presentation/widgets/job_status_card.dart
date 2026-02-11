@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:lock_smith_car_service/core/utils/date_parser.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_text_style.dart';
 import '../../core/utils/status.dart';
+import '../../data/my_jobs_model.dart';
 import '../../gen/assets.gen.dart';
 import 'custom_image_container.dart';
 import 'custom_button.dart';
@@ -12,14 +14,14 @@ class JobStatusCard extends StatelessWidget {
     super.key,
     required this.status,
     required this.onTap,
-     this.btnText="View Details",
-
-
+    this.btnText = "View Details",
+    this.job,
   });
 
   final jobStatus status;
   final VoidCallback onTap;
-  final String ? btnText;
+  final String? btnText;
+  final JobModel? job;
 
   @override
   Widget build(BuildContext context) {
@@ -34,23 +36,21 @@ class JobStatusCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          /// 1. Header Section (Logo + Title + Timer)
+          /// 1. Header Section
           Padding(
             padding: const EdgeInsets.all(16.0),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                // Logo
                 ClipRRect(
                   borderRadius: BorderRadius.circular(8),
                   child: CustomCachedImage(
                     width: 35,
                     height: 35,
-                    imageUrl: "assets/images/profile.jpg",
+                    imageUrl: job?.profileUrl ?? "",
                   ),
                 ),
                 const SizedBox(width: 12),
-                // Title + Location
                 Expanded(
                   flex: 2,
                   child: Column(
@@ -58,14 +58,14 @@ class JobStatusCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "Toyota Romford",
+                        job?.companyName ?? "Unknown Company",
                         style: AppTextStyle.body_2_14(),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        "Rangpur BD",
+                        job?.location ?? "Location N/A",
                         style: AppTextStyle.body_3_12(color: Colors.black.withOpacity(0.5)),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -74,17 +74,17 @@ class JobStatusCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 12),
-                // Timer (Right-aligned)
 
+                // Conditional Logic for Top Right UI
                 if (status == jobStatus.completed) ...[
                   JobStatusPill(
-                    text: "100000000000",
+                    text: "${job?.offeredPrice ?? 0}",
                     icon: Icons.currency_pound,
                     textColor: Colors.green,
                     borderColor: Colors.green,
                     flex: 2,
                   ),
-                ]else if (status == jobStatus.incompleted) ...[
+                ] else if (status == jobStatus.incompleted) ...[
                   Expanded(
                     flex: 2,
                     child: Center(
@@ -92,31 +92,27 @@ class JobStatusCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-
                           Text(
-                            "Reason incomplete : " ?? "Incomplete",
+                            "Reason incomplete:",
                             style: AppTextStyle.body_4_10(color: Colors.black)
-                                .copyWith(fontWeight: FontWeight.bold,fontSize: 12),
-                            maxLines: 2,          // ← Allow up to 2 lines
-                            softWrap: true,       // ← Wrap at word/char boundaries
-                            overflow: TextOverflow.ellipsis, // ← Ellipsis if still too long
+                                .copyWith(fontWeight: FontWeight.bold, fontSize: 11),
                           ),
-
-                          const SizedBox(height: 6,),
-
+                          const SizedBox(height: 4),
                           Text(
-                            "Unable to Complete (Main Dealer)",
-                            style: AppTextStyle.body_4_10(color: Colors.black)
-                                .copyWith(fontWeight: FontWeight.bold),
-                            maxLines: 2,          // ← Allow up to 2 lines
-                            softWrap: true,       // ← Wrap at word/char boundaries
-                            overflow: TextOverflow.ellipsis, // ← Ellipsis if still too long
+                            // Safely access the first issue if it exists
+                            job?.uncompletedIssues.isNotEmpty == true
+                                ? job!.uncompletedIssues[0].issueType
+                                : "N/A",
+                            style: AppTextStyle.body_4_10(color: Colors.black54),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ],
                       ),
                     ),
                   ),
-                ] else if(status==jobStatus.reqPending|| status==jobStatus.inProgress) ...[
+                ] else if (status == jobStatus.pending || status == jobStatus.inProgress)...[
+                  // Default for Pending, InProgress, and Rejected
                   Expanded(
                     flex: 3,
                     child: Align(
@@ -128,56 +124,56 @@ class JobStatusCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
-                          "3d: 12h: 20m: 2s",
+                          job?.countDown ?? "N/A",
                           style: AppTextStyle.body_3_12(color: AppColors.red500),
                         ),
                       ),
                     ),
                   ),
-                ]else...[
-
                 ]
-
               ],
             ),
           ),
 
           const Divider(height: 1, thickness: 1),
 
-          /// 2. Info Section (Dates + VRN/Make/Model)
+          /// 2. Info Section (API Integrated)
           Padding(
             padding: const EdgeInsets.all(16.0),
             child: Column(
-
               children: [
-                // Row 1: Attend Date + Deadline Date
                 Row(
-
                   children: [
                     Expanded(
-                      child: _buildLabelValue("Attend Date", "1 Jan 2025", Icons.calendar_today_outlined),
+                      child: _buildLabelValue(
+                          "Attend Date",
+                          DateParserHelper.toFriendlyDate(job?.attendDate),
+                          Icons.calendar_today_outlined
+                      ),
                     ),
                     const SizedBox(width: 24),
                     Expanded(
-
-                      child: _buildLabelValue("Deadline Date", "1 Jan 2025", Icons.calendar_today_outlined),
+                      child: _buildLabelValue(
+                          "Deadline Date",
+                          DateParserHelper.toFriendlyDate(job?.deadlineDate),
+                          Icons.calendar_today_outlined
+                      ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 20),
-                // Row 2: VRN + Make + Model (3 equal columns)
                 Row(
                   children: [
                     Expanded(
-                      child: _buildLabelValue("VRN", "12345678901896", Icons.layers_outlined),
+                      child: _buildLabelValue("VRN", job?.vrn ?? "N/A", Icons.layers_outlined),
                     ),
                     const SizedBox(width: 24),
                     Expanded(
-                      child: _buildLabelValue("Make", "BMW", Icons.directions_car_filled_outlined),
+                      child: _buildLabelValue("Make", job?.make ?? "N/A", Icons.directions_car_filled_outlined),
                     ),
                     const SizedBox(width: 24),
                     Expanded(
-                      child: _buildLabelValue("Model", "BMW", Icons.directions_car_filled_outlined),
+                      child: _buildLabelValue("Model", job?.model ?? "N/A", Icons.directions_car_filled_outlined),
                     ),
                   ],
                 ),
@@ -187,17 +183,17 @@ class JobStatusCard extends StatelessWidget {
 
           const Divider(height: 1, thickness: 1),
 
-          /// 3. Footer Button (Full Width)
+          /// 3. Footer Button
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: SizedBox(
               width: double.infinity,
               child: CustomButton(
-                backgroundColor: status==jobStatus.completed ? AppColors.green500 : AppColors.red500,
-                text: btnText,
+                backgroundColor: status == jobStatus.completed ? AppColors.green500 : AppColors.red500,
+                text: btnText ?? "View Details",
                 height: 48,
                 borderRadius: 8,
-                onPressed:onTap,
+                onPressed: onTap,
               ),
             ),
           ),
@@ -206,11 +202,10 @@ class JobStatusCard extends StatelessWidget {
     );
   }
 
+  // Reusable label-value builder
   Widget _buildLabelValue(String label, String value, IconData icon) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-
       children: [
         Text(
           label,
@@ -221,11 +216,11 @@ class JobStatusCard extends StatelessWidget {
         const SizedBox(height: 8),
         Row(
           children: [
-            Icon(icon, size: 16, color: Colors.black54),
-            const SizedBox(width: 8),
+            Icon(icon, size: 14, color: Colors.black54),
+            const SizedBox(width: 6),
             Expanded(
               child: Text(
-                value,
+                value.isEmpty ? "N/A" : value,
                 style: AppTextStyle.body_4_10().copyWith(fontSize: 11),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,

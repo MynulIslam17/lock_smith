@@ -31,8 +31,7 @@ class AllJobsController extends GetxController {
       final url = AppUrl.myServices(status: status, date: date);
 
       // Make API call
-      final NetworkResponse response =
-      await Get.find<NetworkCaller>().getRequest(url: url);
+      final NetworkResponse response = await Get.find<NetworkCaller>().getRequest(url: url);
 
       if (response.isSuccess && response.body != null) {
 

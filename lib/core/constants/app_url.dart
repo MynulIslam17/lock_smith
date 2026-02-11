@@ -1,7 +1,7 @@
 abstract class AppUrl {
 
   /// base url=================================
-  static const String baseUrl="https://qwkbmjl3-6000.inc1.devtunnels.ms/api/v1";
+  static const String baseUrl="https://mqf4rflf-6000.asse.devtunnels.ms/api/v1";
 
 
   /// ========================auth===================================
@@ -13,6 +13,9 @@ abstract class AppUrl {
   static const String resetPass="$baseUrl/auth/reset-password";
   static const String resendOtp="$baseUrl/auth/resend-otp";
   static const String updateProfile="$baseUrl/user/update-my-profile";
+
+
+  /// =========================jobs===================================
 
 /// my services  which can fetch data based on parameter like(data or status
   static String myServices({String? date, String? status}) {
@@ -34,11 +37,12 @@ abstract class AppUrl {
   }
 
 
+  static  String jobQuatation(String id)=>"$baseUrl/jobs/add/quatation/$id";
 
 
+/// my jobs that is interact with
 
-
-
+  static String myJobs(String status) => '$baseUrl/jobs/my-jobs/all?status=$status';
 
 
 

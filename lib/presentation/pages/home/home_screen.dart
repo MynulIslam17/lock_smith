@@ -262,7 +262,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 );
               }
 
-              // ✅ ERROR STATE
+              //ERROR STATE
               if (controller.errorMessage != null) {
                 return SliverToBoxAdapter(
                   child: Padding(
@@ -297,31 +297,34 @@ class _HomeScreenState extends State<HomeScreen> {
                 );
               }
 
-              // ✅ ERROR STATE
+              // Empty STATE
               if(!controller.isLoading && !controller.hasJobs){
 
                 return SliverToBoxAdapter(
-                  child: Column(
-                    children: [
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 20),
+                    child: Column(
+                      children: [
 
-                    Lottie.asset(
-                    'assets/lottie/empty.json',
-                    width: 300,
-                    height: 300,
-                    fit: BoxFit.fill,
-                  ),
+                      Lottie.asset(
+                      'assets/lottie/empty.json',
+                      width: 250,
+                      height: 250,
+                      fit: BoxFit.fill,
+                    ),
 
-                      const SizedBox(height: 20,),
-
-
-                      Text(
-                        'No jobs found',
-                        style:AppTextStyle.sub_h4_16(color: AppColors.red500),
-                        textAlign: TextAlign.center,
-                      ),
+                        const SizedBox(height: 20,),
 
 
-                    ],
+                        Text(
+                          'No jobs found',
+                          style:AppTextStyle.sub_h4_16(color: AppColors.red500),
+                          textAlign: TextAlign.center,
+                        ),
+
+
+                      ],
+                    ),
                   ),
                 );
 
@@ -343,6 +346,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   );
                 }, childCount: controller.jobs.length),
               );
+
 
 
 

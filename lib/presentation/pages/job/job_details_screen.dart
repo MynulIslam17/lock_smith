@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get_core/src/get_main.dart';
+import 'package:get/get_instance/src/extension_instance.dart';
 import 'package:get/get_navigation/src/extension_navigation.dart';
+import 'package:get/get_state_manager/src/simple/get_state.dart';
 import 'package:lock_smith_car_service/core/utils/date_parser.dart';
 import 'package:lock_smith_car_service/core/utils/show_snackbar.dart';
 import 'package:lock_smith_car_service/presentation/widgets/car_info_card.dart';
@@ -9,8 +11,10 @@ import 'package:lock_smith_car_service/presentation/widgets/custom_button.dart';
 import 'package:lock_smith_car_service/presentation/widgets/custom_text_field.dart';
 import 'package:lottie/lottie.dart';
 
+import '../../../core/constants/app_url.dart';
 import '../../../data/all_jobs_model.dart';
 import '../../../gen/assets.gen.dart';
+import '../../controllers/common_controller/post_controller.dart';
 import '../../widgets/attend_date_field.dart';
 import '../../widgets/client_info.dart';
 import 'package:lock_smith_car_service/core/constants/app_colors.dart';
@@ -26,42 +30,41 @@ class JobDetailsScreen extends StatefulWidget {
 }
 
 class _JobDetailsScreenState extends State<JobDetailsScreen> {
+  Job? _job;
 
-
-  Job ? _job;
-
+  final postController = Get.find<BasePostController>();
 
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
 
-    var args=Get.arguments;
+    var args = Get.arguments;
 
-    if(args is Job){
-      _job=args;
-    }else{
+    if (args is Job) {
+      _job = args;
+    } else {
       SnackbarService.error("Job data missing. Returning to jobs list");
-      Future.delayed(Duration(seconds: 2),()=>Get.back());
+      Future.delayed(Duration(seconds: 2), () => Get.back());
     }
-
-
-
   }
 
   @override
   Widget build(BuildContext context) {
-
     // ✅ HANDLE MISSING JOB
 
-
-    if(_job==null){ /// when no job found this  section will show
+    if (_job == null) {
+      /// when no job found this  section will show
       return Scaffold(
         backgroundColor: Colors.white,
         appBar: AppBar(
           title: Text("Job Details"),
-          leading:IconButton(onPressed: (){Get.back();}, icon: Icon(Icons.arrow_back_ios)
-        ),
+          leading: IconButton(
+            onPressed: () {
+              Get.back();
+            },
+            icon: Icon(Icons.arrow_back_ios),
+          ),
         ),
         body: Center(
           child: Column(
@@ -70,41 +73,37 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
               Icon(Icons.error, size: 64, color: Colors.red),
               SizedBox(height: 16),
 
-              Lottie.asset(
-                "assets/lottie/empty.json",
-                width: 200,
-                height: 200
-              ),
-              const SizedBox(height: 10,),
+              Lottie.asset("assets/lottie/empty.json", width: 200, height: 200),
+              const SizedBox(height: 10),
               Text(
                 "Job not found",
                 style: AppTextStyle.sub_h4_16(color: AppColors.red500),
               ),
               SizedBox(height: 8),
-              Text("Please go back and select a valid job",style: AppTextStyle.body_3_12(color: Colors.black),),
+              Text(
+                "Please go back and select a valid job",
+                style: AppTextStyle.body_3_12(color: Colors.black),
+              ),
               SizedBox(height: 24),
               CustomButton(
                 width: 120,
                 height: 49,
                 text: "Go Back",
-                onPressed: (){
-
+                onPressed: () {
                   Get.back();
                 },
-              )
+              ),
             ],
           ),
         ),
-
-
       );
     }
 
+    final job = _job;
+    final company = _job?.company;
 
-    final job=_job;
-    final company=_job?.company;
-
-    return Scaffold(  /// if job found then show this section
+    return Scaffold(
+      /// if job found then show this section
       backgroundColor: Colors.white,
       body: SafeArea(
         child: CustomScrollView(
@@ -113,9 +112,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
             SliverAppBar(
               title: Text(
                 "Job Details",
-                style: AppTextStyle.sub_h3_18(
-                  color: AppColors.black500,
-                ),
+                style: AppTextStyle.sub_h3_18(color: AppColors.black500),
               ),
               surfaceTintColor: Colors.transparent,
               backgroundColor: Colors.white,
@@ -144,7 +141,10 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                   children: [
                     // Client Info
                     ClientInfo(
-                      name: job?.company?.company_name ?? job?.company?.email?.split('@').first ?? "Unknown Company",
+                      name:
+                          company?.company_name ??
+                          job?.company?.email?.split('@').first ??
+                          "Unknown Company",
                       address: job?.location ?? "Unknown",
                       imageUrl: job?.company?.profileUrl ?? "",
                       providerBidPrice: "1000",
@@ -158,14 +158,14 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                         Expanded(
                           child: AttendDateField(
                             label: "Post Date",
-                            value:job?.postedAgo ?? "",
+                            value: job?.postedAgo ?? "",
                           ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: AttendDateField(
                             label: "Deadline Date",
-                            value: '15 Jan 2025',
+                            value: DateParserHelper.toFriendlyDate(job?.dateLine),
                           ),
                         ),
                       ],
@@ -176,7 +176,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                     CarInfoCard(
                       vrn: job?.vrn ?? "",
                       vin: job?.vin ?? "",
-                      make:job?.discovered ?? "",
+                      make: job?.discovered ?? "",
                       model: job?.model ?? "",
                       jobType: job?.jobType ?? "",
                       keyType: job?.keyType ?? "",
@@ -187,7 +187,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                     ///key source
                     KeySourceCard(
                       keySourceValue: job?.keySource ?? "",
-                      stockLotNo: job?.stockNo ?? "" ,
+                      stockLotNo: job?.stockNo ?? "",
                       poNo: job?.purchaseOrderNo ?? "",
                     ),
 
@@ -195,9 +195,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
 
                     Text(
                       "Other Details",
-                      style: AppTextStyle.sub_h4_16(
-                        color: AppColors.black500,
-                      ),
+                      style: AppTextStyle.sub_h4_16(color: AppColors.black500),
                     ),
 
                     const SizedBox(height: 12),
@@ -205,7 +203,10 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                     Container(
                       width: double.infinity,
 
-                        padding: EdgeInsets.symmetric(vertical: 20,horizontal: 10),
+                      padding: EdgeInsets.symmetric(
+                        vertical: 20,
+                        horizontal: 10,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.grey.withOpacity(0.2),
                         borderRadius: BorderRadius.circular(10),
@@ -215,8 +216,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                         ),
                       ),
                       child: Text(
-
-                         "N/A",
+                        "N/A",
                         style: AppTextStyle.body_2_14(
                           color: AppColors.black400,
                         ),
@@ -227,12 +227,9 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                     CustomButton(
                       text: "Enter Quotation",
                       onPressed: () {
-
                         _bottomSheet(context);
                       },
-                    )
-
-
+                    ),
                   ],
                 ),
               ),
@@ -243,9 +240,14 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
     );
   }
 
-
-
+  ///================= bottom sheet for quatation==============================
   void _bottomSheet(BuildContext context) async {
+    final selectedDateTEController = TextEditingController();
+    final amountTEController = TextEditingController();
+    final formKey = GlobalKey<FormState>();
+
+    DateTime? selectedDate;
+
     showModalBottomSheet(
       backgroundColor: Colors.white,
       context: context,
@@ -254,163 +256,134 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (BuildContext context) {
-        return SafeArea(
-          child: SingleChildScrollView(
-            child: Padding(
-              padding: EdgeInsets.only(
-                left: 24,
-                right: 24,
-                top: 12,
-                bottom: MediaQuery.of(context).viewInsets.bottom + 24,
-              ),
-              child: SizedBox(
-                width: double.infinity,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Drag Handle
-                    Container(
-                      width: 48,
-                      height: 5,
-                      decoration: BoxDecoration(
-                        color: AppColors.red500,
-                        borderRadius: BorderRadius.circular(2.5),
+        return StatefulBuilder(
+          builder: (BuildContext context, StateSetter setSheetState) {
+
+            void showCalendar() async {
+              DateTime? pickedDate = await showDatePicker(
+                context: context,
+                initialDate: selectedDate ?? DateTime.now(),
+                firstDate: DateTime.now(),
+                lastDate: DateTime(2050),
+                builder: (context, child) {
+                  return Theme(
+                    data: Theme.of(context).copyWith(
+                      colorScheme: ColorScheme.light(
+                        primary: AppColors.red500,
+                        onPrimary: Colors.white,
+                        onSurface: Colors.black,
+                        surface: Colors.white,
                       ),
-                    ),
-                    const SizedBox(height: 20),
-          
-                    // Icon with gradient circle
-                    SizedBox(
-                      width: 120,
-                      height: 120,
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          // Outer circle
-                          Container(
-                            width: 120,
-                            height: 120,
-                            decoration: BoxDecoration(
-                              color: AppColors.red100.withOpacity(0.3),
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          // Inner circle
-                          Container(
-                            width: 80,
-                            height: 80,
-                            decoration: const BoxDecoration(
-                              color: AppColors.red500,
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Center(
-                              child: Icon(
-                                Icons.currency_pound,
-                                color: Colors.white,
-                                size: 40,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-          
-                    // Title
-                    Text(
-                      "Enter Quotation",
-                      style: AppTextStyle.sub_h2_20(
-                        color: AppColors.black500,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 6),
-          
-                    // Subtitle
-                    Text(
-                      "VAT automatically added",
-                      style: AppTextStyle.body_2_14(
-                        color: AppColors.black300,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 20),
-          
-                    // Info Box
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: AppColors.red50,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: AppColors.red100,
-                          width: 0.8,
+                      textButtonTheme: TextButtonThemeData(
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.red500,
+                          textStyle: const TextStyle(fontWeight: FontWeight.bold),
                         ),
                       ),
-                      child: Row(
+                    ),
+                    child: child!,
+                  );
+                },
+              );
+
+              if (pickedDate != null) {
+                setSheetState(() {
+                  selectedDate = pickedDate;
+
+                  selectedDateTEController.text = DateParserHelper.toApiDate(pickedDate);
+                });
+              }
+            }
+
+            return SafeArea(
+              child: Padding(
+                padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+                child: SingleChildScrollView(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                    child: Form(
+                      key: formKey,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
-                            Icons.info_outline,
-                            size: 18,
-                            color: AppColors.red500,
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              "Enter 0 if unable to complete job or if main dealer job",
-                              textAlign: TextAlign.left,
-                              style: AppTextStyle.body_3_12(
-                                color: AppColors.red500,
-                              ),
+                          // Drag Handle
+                          Container(
+                            width: 48,
+                            height: 5,
+                            decoration: BoxDecoration(
+                              color: AppColors.red500,
+                              borderRadius: BorderRadius.circular(2.5),
                             ),
                           ),
+                          const SizedBox(height: 20),
+
+
+
+                          CustomTextField(
+                            controller: amountTEController,
+                            title: "Enter Quotation",
+                            borderColor: AppColors.black500,
+                            hintText: "Enter amount",
+                            keyboardType: TextInputType.number,
+                            borderRadius: 12,
+                            prefixIcon: const Icon(Icons.currency_pound),
+                            validator: (value) => (value == null || value.isEmpty) ? "Please enter amount" : null,
+                          ),
+                          const SizedBox(height: 15),
+                          CustomTextField(
+                            controller: selectedDateTEController,
+                            title: "Job attend date",
+                            hintText: "DD-MM-YYYY",
+                            readOnly: true,
+                            prefixIcon: SvgPicture.asset(Assets.icons.calander),
+                            onTap: showCalendar,
+                            validator: (value) => (value == null || value.isEmpty) ? "Please select date" : null,
+                          ),
+                          const SizedBox(height: 24),
+
+                          GetBuilder<BasePostController>(
+                            builder: (controller) {
+                              return CustomButton(
+                                isLoading: controller.isLoading,
+                                text: "Confirm",
+                                onPressed: () async {
+                                  if (formKey.currentState!.validate()) {
+
+                                    String isoDate = selectedDate!.toUtc().toIso8601String();
+                                    String amount = amountTEController.text.trim();
+                                    String jobId = _job?.id ?? "";
+
+                                    if (jobId.isEmpty) return;
+
+                                    Map<String, dynamic> body = {
+                                      "quatation_price": amount,
+                                      "attend_date": isoDate,
+                                    };
+
+                                    bool result = await controller.postData(
+                                      url: AppUrl.jobQuatation(jobId),
+                                      body: body,
+                                    );
+
+                                    if (result) {
+                                      Navigator.pop(context);
+                                    }
+                                  }
+                                },
+                              );
+                            },
+                          ),
+                          const SizedBox(height: 20),
                         ],
                       ),
                     ),
-          
-                    const SizedBox(height: 20),
-          
-                    // Text Field
-                    CustomTextField(
-                      borderColor: AppColors.black500,
-                      hintText: "Enter amount",
-                        keyboardType: TextInputType.number,
-                      borderRadius: 12,
-                      prefixIcon: const Icon(Icons.currency_pound),
-                    ),
-          
-                    const SizedBox(height: 24),
-          
-                    // Confirm Button
-                    CustomButton(
-                      text: "Confirm",
-                      borderRadius: 12,
-                      onPressed: () {
-                        Navigator.pop(context);
-                      },
-                    ),
-                  ],
+                  ),
                 ),
               ),
-            ),
-          ),
+            );
+          },
         );
       },
     );
   }
-
-
-
-
-
-
-
-
-
-
-
 }
-
-
-
-
