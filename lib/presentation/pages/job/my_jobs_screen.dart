@@ -233,26 +233,41 @@ class _MyJobsScreenState extends State<MyJobsScreen> with TickerProviderStateMix
                         status: _mapStatusStringToEnum(job.status),
                         onTap: (){
                           if(status==jobStatus.pending){
-                            Get.toNamed(AppRoutes.myAttemptJobDetails,arguments: jobStatus.pending);
+                            Get.toNamed(AppRoutes.myAttemptJobDetails,arguments: {
+                              "job": job,
+                               "status" : jobStatus.pending
+                            });
                           }
 
                           else if(status==jobStatus.inProgress){
 
-                            Get.toNamed(AppRoutes.myAttemptJobDetails,arguments: jobStatus.inProgress);
+                            Get.toNamed(AppRoutes.myAttemptJobDetails,arguments: {
+                              "job": job,
+                              "status" : jobStatus.inProgress
+                            });
 
                           }else if(status==jobStatus.completed){
 
-                            Get.toNamed(AppRoutes.myAttemptJobDetails,arguments: jobStatus.completed);
+                            Get.toNamed(AppRoutes.myAttemptJobDetails,arguments: {
+                              "job": job,
+                              "status" : jobStatus.completed
+                            });
 
 
 
                           }else if(status==jobStatus.incompleted){
 
-                            Get.toNamed(AppRoutes.myAttemptJobDetails,arguments: jobStatus.incompleted);
+                            Get.toNamed(AppRoutes.myAttemptJobDetails,arguments: {
+                              "job": job,
+                              "status" : jobStatus.incompleted
+                            });
 
                           }else{
 
-                            Get.toNamed(AppRoutes.myAttemptJobDetails,arguments: jobStatus.rejected);
+                            Get.toNamed(AppRoutes.myAttemptJobDetails,arguments: {
+                              "job": job,
+                              "status" : jobStatus.rejected
+                            });
 
                           }
 

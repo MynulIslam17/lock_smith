@@ -8,7 +8,9 @@ import 'package:get/get_core/src/get_main.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lock_smith_car_service/core/constants/app_colors.dart';
 import 'package:lock_smith_car_service/core/constants/app_text_style.dart';
+import 'package:lock_smith_car_service/core/utils/date_parser.dart';
 import 'package:lock_smith_car_service/core/utils/status.dart';
+import 'package:lock_smith_car_service/data/my_jobs_model.dart';
 import 'package:lock_smith_car_service/presentation/widgets/attend_date_field.dart';
 import 'package:lock_smith_car_service/presentation/widgets/car_info_card.dart';
 import 'package:lock_smith_car_service/presentation/widgets/client_info.dart';
@@ -55,14 +57,25 @@ class _MyAttemptJobDetailsState extends State<MyAttemptJobDetails> {
 
   final ImagePicker picker = ImagePicker();
 
-  late final jobStatus? status;
+  jobStatus? status;
+  JobModel ? jobModel;
 
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
 
-    status = Get.arguments as jobStatus;
+    var args=Get.arguments as Map<String ,dynamic>?;
+
+    if(args!=null){
+
+      status=args["status"] as jobStatus;
+      jobModel=args["job"] as JobModel;
+
+
+    }
+
+
   }
 
   // Show dialog to choose camera or gallery
@@ -149,11 +162,11 @@ class _MyAttemptJobDetailsState extends State<MyAttemptJobDetails> {
                   children: [
                     /// profile section
                     ClientInfo(
-                      name: "AutoCare Garage",
-                      address: "London, UK",
-                      imageUrl: "assets/images/profile.jpg",
+                      name: jobModel?.companyName ?? "N/A",
+                      address: jobModel?.location ?? "N/A",
+                      imageUrl: jobModel?.profileUrl ?? "",
                       isBidded: true,
-                      providerBidPrice: "1250",
+                      providerBidPrice: jobModel?.offeredPrice.toString() ?? "0",
                       biddedColor: status == jobStatus.completed
                           ? AppColors.green400
                           : null,
@@ -203,7 +216,7 @@ class _MyAttemptJobDetailsState extends State<MyAttemptJobDetails> {
                       ),
                       const SizedBox(height: 5),
                       Text(
-                        "Unable to Complete (Main Dealer)",
+                        jobModel?.uncompletedIssues[0].issueType ?? "N/A",
                         style: AppTextStyle.body_2_14(color: AppColors.black300),
                       ),
 
@@ -219,14 +232,14 @@ class _MyAttemptJobDetailsState extends State<MyAttemptJobDetails> {
                         Expanded(
                           child: AttendDateField(
                             label: "Attend Date",
-                            value: "12 Jan 2025",
+                            value: DateParserHelper.toFriendlyDate(jobModel?.attendDate),
                           ),
                         ),
                         const SizedBox(width: 15),
                         Expanded(
                           child: AttendDateField(
                             label: "Deadline Date",
-                            value: "17 Jan 2025",
+                            value:  DateParserHelper.toFriendlyDate(jobModel?.deadlineDate),
                           ),
                         ),
                       ],
@@ -235,20 +248,20 @@ class _MyAttemptJobDetailsState extends State<MyAttemptJobDetails> {
                     const SizedBox(height: 24),
 
                     CarInfoCard(
-                      vrn: "API",
-                      vin: "API",
-                      make: "BMW",
-                      model: "BMW i5",
-                      jobType: "Spare Key Job",
-                      keyType: "Standard Key",
+                      vrn: jobModel?.vrn ?? "N/A",
+                      vin: jobModel?.vin ?? "N/A",
+                      make: jobModel?.make ?? "N/A",
+                      model: jobModel?.model ?? "N/A",
+                      jobType: jobModel?.jobType ?? "N/A",
+                      keyType: jobModel?.keyType ?? "N/A",
                     ),
 
                     const SizedBox(height: 16),
 
                     KeySourceCard(
-                      keySourceValue: '101',
-                      stockLotNo: '404',
-                      poNo: '404',
+                      keySourceValue: jobModel?.keySource ?? "N/A",
+                      stockLotNo: jobModel?.stockNo ?? "N/A",
+                      poNo: jobModel?.purchaseOrderNo ?? "N/A",
                     ),
 
                     const SizedBox(height: 16),
@@ -261,7 +274,11 @@ class _MyAttemptJobDetailsState extends State<MyAttemptJobDetails> {
                     const SizedBox(height: 12),
 
                     Container(
-                      padding: EdgeInsets.all(16),
+                      width: double.infinity,
+                      padding: EdgeInsets.symmetric(
+                        vertical: 20,
+                        horizontal: 10,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.grey.withOpacity(0.2),
                         borderRadius: BorderRadius.circular(10),
@@ -271,7 +288,8 @@ class _MyAttemptJobDetailsState extends State<MyAttemptJobDetails> {
                         ),
                       ),
                       child: Text(
-                        "will be distracted by the readable content of a page when looking at its layout. Normal distribution of letters..will be distracted by the readable content of a page when looking at its layout. Normal distribution of letterwill be distracted by the readable content of a page when looking at its layout. Normal distribution of letterwill be distracted by the readable content of a page when looking at its layout. Normal distribution of letter",
+
+                      jobModel?.description ?? "N/A",
                         style: AppTextStyle.body_2_14(
                           color: AppColors.black400,
                         ),
