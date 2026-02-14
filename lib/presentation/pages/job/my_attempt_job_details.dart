@@ -48,8 +48,16 @@ class _MyAttemptJobDetailsState extends State<MyAttemptJobDetails> {
     "Other",
   ];
 
+  Map<String, File?> images = {
+    'front': null,
+    'back': null,
+    'interior': null,
+    'key': null,
+    'others': null,
+  };
+
   String? selectedReason;
-  List<File?> images = [null, null, null, null, null];
+
   final ImagePicker picker = ImagePicker();
 
   late final JobDetailsController _controller = Get.put(JobDetailsController());
@@ -94,7 +102,7 @@ class _MyAttemptJobDetailsState extends State<MyAttemptJobDetails> {
   }
 
   // Show dialog to choose camera or gallery
-  void showImageSourceDialog(int index) {
+  void showImageSourceDialog(String imageKey) {
     showModalBottomSheet(
       context: context,
       shape: RoundedRectangleBorder(
@@ -110,7 +118,7 @@ class _MyAttemptJobDetailsState extends State<MyAttemptJobDetails> {
               title: Text('Camera'),
               onTap: () {
                 Navigator.pop(context);
-                pickImage(index, ImageSource.camera);
+                pickImage(imageKey, ImageSource.camera);
               },
             ),
             // Gallery option
@@ -119,7 +127,7 @@ class _MyAttemptJobDetailsState extends State<MyAttemptJobDetails> {
               title: Text('Gallery'),
               onTap: () {
                 Navigator.pop(context);
-                pickImage(index, ImageSource.gallery);
+                pickImage(imageKey, ImageSource.gallery);
               },
             ),
             SizedBox(height: 16),
@@ -129,7 +137,7 @@ class _MyAttemptJobDetailsState extends State<MyAttemptJobDetails> {
     );
   }
 
-  Future<void> pickImage(int index, ImageSource source) async {
+  Future<void> pickImage(String imageKey, ImageSource source) async {
     final XFile? pickedFile = await picker.pickImage(
       source: source,
       maxWidth: 1920,
@@ -139,7 +147,7 @@ class _MyAttemptJobDetailsState extends State<MyAttemptJobDetails> {
 
     if (pickedFile != null) {
       setState(() {
-        images[index] = File(pickedFile.path);
+        images[imageKey] = File(pickedFile.path);
       });
     }
   }
@@ -336,30 +344,30 @@ class _MyAttemptJobDetailsState extends State<MyAttemptJobDetails> {
                         /// input filed of images will show if status (inProgress)
                         if (status == jobStatus.inProgress) ...[
                           _buildDashedContainer(
-                            index: 0,
+                            imageKey: 'front',
                             text:
-                                " Take a clear photo of the front of the vehicle.",
+                            " Take a clear photo of the front of the vehicle.",
                           ),
                           const SizedBox(height: 20),
                           _buildDashedContainer(
-                            index: 1,
+                            imageKey: 'back',
                             text:
-                                "Take a clear photo of the side view of the vehicle.",
+                            "Take a clear photo of the side view of the vehicle.",
                           ),
                           const SizedBox(height: 20),
                           _buildDashedContainer(
-                            index: 2,
+                            imageKey: 'key',
                             text:
-                                "Take a clear photo of the key/fob with the blade taken out.",
+                            "Take a clear photo of the key/fob with the blade taken out.",
                           ),
                           const SizedBox(height: 20),
                           _buildDashedContainer(
-                            index: 3,
+                            imageKey: 'interior',
                             text:
-                                "Start the car and take a clear dashboard photo",
+                            "Start the car and take a clear dashboard photo",
                           ),
                           const SizedBox(height: 20),
-                          _buildDashedContainer(index: 4, text: "Other photo."),
+                          _buildDashedContainer(imageKey: 'others', text: "Other photo."),
                           const SizedBox(height: 24),
 
                           /// incomplete dropdown section
@@ -380,26 +388,26 @@ class _MyAttemptJobDetailsState extends State<MyAttemptJobDetails> {
                                         : 'Reason selected: $selectedReason',
                                     hintStyle: AppTextStyle.body_1_16()
                                         .copyWith(
-                                          color: selectedReason == null
-                                              ? AppColors.red400
-                                              : AppColors.green400,
-                                        ),
+                                      color: selectedReason == null
+                                          ? AppColors.red400
+                                          : AppColors.green400,
+                                    ),
                                     suffixIcon: selectedReason != null
                                         ? IconButton(
-                                            icon: const Icon(
-                                              Icons.clear,
-                                              size: 20,
-                                              color: AppColors.red500,
-                                            ),
-                                            color: Colors.grey,
-                                            onPressed: () => setState(
-                                              () => selectedReason = null,
-                                            ),
-                                          )
+                                      icon: const Icon(
+                                        Icons.clear,
+                                        size: 20,
+                                        color: AppColors.red500,
+                                      ),
+                                      color: Colors.grey,
+                                      onPressed: () => setState(
+                                            () => selectedReason = null,
+                                      ),
+                                    )
                                         : const Icon(
-                                            Icons.arrow_drop_down,
-                                            color: AppColors.red500,
-                                          ),
+                                      Icons.arrow_drop_down,
+                                      color: AppColors.red500,
+                                    ),
                                     border: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(12),
                                       borderSide: const BorderSide(
@@ -455,10 +463,15 @@ class _MyAttemptJobDetailsState extends State<MyAttemptJobDetails> {
                             ],
                           ),
                           const SizedBox(height: 24),
-                          CustomButton(
-                            text: "Complete Job",
-                            onPressed: selectedReason != null ? null : _completeJobHandler,
-                          ),
+
+                          GetBuilder<ReusableMultipartController>(builder: (controller){
+                            return   CustomButton(
+                              isLoading: controller.isLoading,
+                              text: "Complete Job",
+                              onPressed: selectedReason != null ? null : () => _completeJobHandler(job),
+                            );
+
+                          }),
 
                           const SizedBox(height: 10),
 
@@ -488,7 +501,7 @@ class _MyAttemptJobDetailsState extends State<MyAttemptJobDetails> {
                         else if (status == jobStatus.completed) ...[
                           ...List.generate(
                             imageTitle.length,
-                            (index) => Padding(
+                                (index) => Padding(
                               padding: const EdgeInsets.symmetric(vertical: 20),
                               child: _buildServiceImageSection(
                                 imageTitle[index],
@@ -511,7 +524,7 @@ class _MyAttemptJobDetailsState extends State<MyAttemptJobDetails> {
   }
 
   Widget _buildDashedContainer({
-    required int index,
+    required String imageKey,
     double height = 100,
     required String text,
     String btnText = "Upload image",
@@ -527,80 +540,80 @@ class _MyAttemptJobDetailsState extends State<MyAttemptJobDetails> {
       child: Container(
         constraints: BoxConstraints(minHeight: height),
         width: double.infinity,
-        child: images[index] != null
+        child: images[imageKey] != null
             ? Stack(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: Image.file(
-                      images[index]!,
-                      width: double.infinity,
-                      height: 200,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                  Positioned(
-                    top: 8,
-                    right: 8,
-                    child: GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          images[index] = null;
-                        });
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: const BoxDecoration(
-                          color: Colors.red,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.close,
-                          color: Colors.white,
-                          size: 20,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              )
-            : Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const SizedBox(height: 10),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Text(
-                      text,
-                      style: AppTextStyle.body_2_14(),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  ElevatedButton.icon(
-                    onPressed: () => showImageSourceDialog(index),
-                    label: Text(btnText),
-                    icon: const Icon(Icons.add),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: btnColor,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                ],
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Image.file(
+                images[imageKey]!,
+                width: double.infinity,
+                height: 200,
+                fit: BoxFit.cover,
               ),
+            ),
+            Positioned(
+              top: 8,
+              right: 8,
+              child: GestureDetector(
+                onTap: () {
+                  setState(() {
+                    images[imageKey] = null;
+                  });
+                },
+                child: Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: const BoxDecoration(
+                    color: Colors.red,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.close,
+                    color: Colors.white,
+                    size: 20,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        )
+            : Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const SizedBox(height: 10),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Text(
+                text,
+                style: AppTextStyle.body_2_14(),
+                textAlign: TextAlign.center,
+              ),
+            ),
+            const SizedBox(height: 10),
+            ElevatedButton.icon(
+              onPressed: () => showImageSourceDialog(imageKey),
+              label: Text(btnText),
+              icon: const Icon(Icons.add),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: btnColor,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(6),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildServiceImageSection(
-    String title,
-    String imageUrl,
-    bool isLoading,
-  ) {
+      String title,
+      String imageUrl,
+      bool isLoading,
+      ) {
     final trimmedUrl = imageUrl.trim();
 
     return Column(
@@ -725,7 +738,7 @@ class _MyAttemptJobDetailsState extends State<MyAttemptJobDetails> {
 
 
 
-/// incomplete handler submit button
+  /// incomplete handler submit button
   void _incompleteJobHandler(JobModel job) async {
     if (selectedReason == null) return;
     final reasonToSend = selectedReason!.trim();
@@ -743,10 +756,10 @@ class _MyAttemptJobDetailsState extends State<MyAttemptJobDetails> {
         SnackbarService.success("Job marked as incomplete");
 
         /// hide the incomplete button again
-         setState(() {
-           selectedReason=null;
-         });
-         Navigator.of(context).pop();
+        setState(() {
+          selectedReason=null;
+        });
+        Navigator.of(context).pop();
 
       } else {
 
@@ -759,31 +772,57 @@ class _MyAttemptJobDetailsState extends State<MyAttemptJobDetails> {
     }
   }
 
-/// complete handler submit button
+  /// complete handler submit button
+  void _completeJobHandler(JobModel job) async {
 
-void _completeJobHandler()async{
-
-    bool allImageSelected=images.every((image)=>image!=null);
+    bool allImageSelected = images.values.every((image) => image != null);
 
     if(!allImageSelected){
       SnackbarService.error("Please upload all 5 required photos before completing");
       return;
-   }
-
-/// api call part
-
-    final files=<String,File>{};
-
-    for(int i=0 ;i<images.length; i++){
-      if(images[i]!=null){
-
-      }
     }
 
+    /// api call part
+    final files = <String, File>{};
+
+    images.forEach((key, value) {
+      if (value != null) {
+        files[key] = value;
+      }
+    });
+
+    try {
+      bool result = await completeController.sendMultipartRequest(
+          url: AppUrl.jobComplete(job.id),
+          files: files,
+          method: 'PATCH',
+          fields: {}  // Empty map since you have no additional text fields
+      );
+
+      if (result) {
+        await Get.find<MyJobsController>().fetchJobs(getJobStatus(jobStatus.completed));
+
+        SnackbarService.success("Job completed successfully");
+
+        // Clear images - FIXED: Use same keys as declaration
+        setState(() {
+          images = {
+            'front': null,
+            'back': null,
+            'interior': null,
+            'key': null,
+            'others': null,
+          };
+        });
+
+        Navigator.of(context).pop();
+      } else {
+        SnackbarService.error("Failed to complete job. Please try again.");
+      }
+    } catch (e) {
+      SnackbarService.error("Network error. Please check your connection.");
+    }
+  }
 
 
-
-}
-  
-  
 }
