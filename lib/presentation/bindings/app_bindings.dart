@@ -9,6 +9,7 @@ import 'package:lock_smith_car_service/presentation/controllers/common_controlle
 import 'package:lock_smith_car_service/presentation/controllers/my_jobs_controller.dart';
 
 import '../../core/network/set_up_client.dart';
+import '../controllers/attend_job_details_controller.dart';
 
 class AppBindings extends Bindings{
   @override
@@ -28,6 +29,7 @@ class AppBindings extends Bindings{
     ///jobs controller
     Get.put(AllJobsController());
     Get.put(MyJobsController());
+    Get.put(JobDetailsController());
 
 
 

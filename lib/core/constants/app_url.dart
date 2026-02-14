@@ -43,6 +43,7 @@ abstract class AppUrl {
 /// my jobs that is interact with
 
   static String myJobs(String status) => '$baseUrl/jobs/my-jobs/all?status=$status';
+  static String getSingleJob(String id) => '$baseUrl/jobs/find/$id';
 
 
 
