@@ -50,10 +50,21 @@ class JobDetailsController extends GetxController {
     } catch (e) {
       _error = "Network error. Showing cached data.";
       print('API failed for job $jobId: $e');
-      // ✅ Cached job stays visible — no broken UI
+
     } finally {
       _isLoading = false;
       update();
     }
   }
+
+  void reset() {
+    _cachedJob = null;
+    _freshJob = null;
+    _isLoading = false;
+    _error = null;
+    update();
+  }
+
+
+
 }

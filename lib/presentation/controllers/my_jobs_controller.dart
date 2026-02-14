@@ -30,7 +30,7 @@ class MyJobsController extends GetxController {
     _errorMessage = null;
     _jobDataResponse = null;
     _currentStatus=status;
-    update(); // Notify UI about loading state
+    update();
 
     try {
       NetworkResponse response = await Get.find<NetworkCaller>()

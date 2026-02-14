@@ -15,6 +15,7 @@ class CustomButton extends StatelessWidget {
   final bool isLoading;
   final BorderSide? side;
 
+
   const CustomButton({
     super.key,
     this.child,
@@ -33,6 +34,7 @@ class CustomButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
+
       width: width ?? double.infinity,
       height: height ?? 54,
       child: ElevatedButton(

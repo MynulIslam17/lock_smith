@@ -12,7 +12,7 @@ abstract class AppUrl {
   static const String verifyOtp="$baseUrl/auth/forgot-otp-verify";
   static const String resetPass="$baseUrl/auth/reset-password";
   static const String resendOtp="$baseUrl/auth/resend-otp";
-  static const String updateProfile="$baseUrl/user/update-my-profile";
+
 
 
   /// =========================jobs===================================
@@ -40,10 +40,33 @@ abstract class AppUrl {
   static  String jobQuatation(String id)=>"$baseUrl/jobs/add/quatation/$id";
 
 
-/// my jobs that is interact with
+     /// my jobs that is interact with
 
   static String myJobs(String status) => '$baseUrl/jobs/my-jobs/all?status=$status';
   static String getSingleJob(String id) => '$baseUrl/jobs/find/$id';
+  static String jobIncomplete(String id) => '$baseUrl/jobs/quotation-job-in-complete/$id';
+  static String jobComplete(String id) => '$baseUrl/jobs/quotation-job-complete/$id';
+
+
+
+
+
+
+
+
+
+  ///=============================================== profile ===============================================
+
+  static const String updateProfile="$baseUrl/user/update-my-profile";
+  static const String getProfile="$baseUrl/user/get-my-profile";
+
+
+
+
+
+
+
+
 
 
 
