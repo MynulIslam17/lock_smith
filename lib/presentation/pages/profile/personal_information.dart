@@ -342,7 +342,7 @@ class _PersonalInformationState extends State<PersonalInformation> {
             prefixIcon: const Icon(Icons.history_edu_outlined),
             title: "How many years experience",
             value: selectedYears,
-            items: years.map((year) => DropdownMenuItem(value: year, child: Text(year))).toList(),
+            items: years.map((year) => DropdownMenuItem(value: year, child: Text("$year ${year=="1" ? "Year" : "Years"}"))).toList(),
             onChanged: (value) => setState(() => selectedYears = value),
           ),
           const SizedBox(height: 16),
@@ -416,13 +416,6 @@ class _PersonalInformationState extends State<PersonalInformation> {
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: 16),
-          CustomTextField(
-            controller: _addressLine3Controller,
-            title: "Address Line 3",
-            hintText: "Enter Address",
-            prefixIcon: const Icon(Icons.location_on_outlined),
           ),
           const SizedBox(height: 16),
           Row(
@@ -570,7 +563,9 @@ class _PersonalInformationState extends State<PersonalInformation> {
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 30),
       child: CustomButton(
         onPressed: () {
-          // Add your update API logic here using the data in controllers
+
+
+
         },
         text: "Update profile",
       ),

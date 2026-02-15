@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:country_picker/country_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
@@ -54,12 +55,13 @@ class _OtherInformationState extends State<OtherInformation> {
   final addressLine2TEController=TextEditingController();
   final cityTEController=TextEditingController();
   final postCodeTEController=TextEditingController();
-  final countryTEController=TextEditingController();
   final bankNameTEController=TextEditingController();
   final bankHolderNameTEController=TextEditingController();
   final sortCodeTEController=TextEditingController();
   final accountNumberTEController=TextEditingController();
 
+
+  String? selectedCountry;
 
 
   /// --- Error State ---
@@ -69,7 +71,6 @@ class _OtherInformationState extends State<OtherInformation> {
   String? _address1Error;
   String? _cityError;
   String? _postCodeError;
-  String? _countryError;
   String? _bankNameError;
   String? _accountHolderError;
   String? _sortCodeError;
@@ -95,7 +96,7 @@ class _OtherInformationState extends State<OtherInformation> {
       'address_line1': addressLine1TEController.text.trim(),
       'address_line2': addressLine2TEController.text.trim(),
       'city': cityTEController.text.trim(),
-      'country': countryTEController.text.trim(),
+      'country': selectedCountry ?? "",
       'postal_code': postCodeTEController.text.trim(),
       'bank_name': bankNameTEController.text.trim(),
       'account_name': bankHolderNameTEController.text.trim(),
@@ -142,7 +143,6 @@ class _OtherInformationState extends State<OtherInformation> {
       _address1Error = null;
       _cityError = null;
       _postCodeError = null;
-      _countryError = null;
       _bankNameError = null;
       _accountHolderError = null;
       _sortCodeError = null;
@@ -194,9 +194,10 @@ class _OtherInformationState extends State<OtherInformation> {
           setState(() => _postCodeError = "Required");
           isValid = false;
         }
-        if (countryTEController.text.trim().isEmpty) {
-          setState(() => _countryError = "Required");
-          isValid = false;
+        // Country dropdown → SNACKBAR
+        if (selectedCountry == null || selectedCountry!.trim().isEmpty) {
+          SnackbarService.error("Please select your country");
+          return false;
         }
 
         // Images → SnackBar immediately
@@ -222,14 +223,14 @@ class _OtherInformationState extends State<OtherInformation> {
         }
 
         final sortCode = sortCodeTEController.text.trim().replaceAll(RegExp(r'\D'), '');
-        if (sortCode.length != 6) {
+        if (sortCode.length != 6) { // ← Correct length check BUT...
           setState(() => _sortCodeError = "Enter 6 digits");
           isValid = false;
         }
 
         final accountNum = accountNumberTEController.text.trim().replaceAll(RegExp(r'\D'), '');
         if (accountNum.length != 12) {
-          setState(() => _accountNumberError = "Enter 8 digits");
+          setState(() => _accountNumberError = "Enter 12 digits");
           isValid = false;
         }
 
@@ -356,7 +357,7 @@ class _OtherInformationState extends State<OtherInformation> {
                             : "Next",
                        isLoading: controller.isLoading,
                         onPressed: () {
-                          if (!_validateSection()) return; // ✅ VALIDATION FIRST
+                          if (!_validateSection()) return; //VALIDATION FIRST
 
                           if (currentSection == totalSections - 1) {
                             _handleSubmit();
@@ -530,15 +531,64 @@ class _OtherInformationState extends State<OtherInformation> {
         ),
         const SizedBox(height: 16),
 
-        CustomTextField(
-          controller: countryTEController,
-          title: "Country",
-          hintText: "United Kingdom",
-          borderRadius: 8,
-          errorText: _countryError,
-          onChanged: (value)=>setState(() {
-            _countryError=null;
-          }),
+        GestureDetector(
+          onTap: () {
+            showCountryPicker(
+              context: context,
+              showPhoneCode: false,
+              onSelect: (Country country) {
+                setState(() {
+                  selectedCountry = country.name;
+                });
+              },
+              countryListTheme: CountryListThemeData(
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(20),
+                  topRight: Radius.circular(20),
+                ),
+                inputDecoration: InputDecoration(
+                  hintText: 'Search country',
+                  prefixIcon: const Icon(Icons.search),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+            );
+          },
+          child: Container(
+            decoration: BoxDecoration(
+              border: Border.all(
+                color: (selectedCountry == null || selectedCountry!.isEmpty)
+                    ? Colors.red
+                    : Colors.grey.shade300,
+                width: 1.5,
+              ),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: AbsorbPointer(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                child: Row(
+                  children: [
+                    const Icon(Icons.public_rounded, color: Colors.grey),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        selectedCountry ?? "Select Country *", // Show required indicator
+                        style: TextStyle(
+                          color: selectedCountry == null || selectedCountry!.isEmpty
+                              ? Colors.red
+                              : Colors.black,
+                        ),
+                      ),
+                    ),
+                    const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.grey),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ),
         const SizedBox(height: 16),
 
