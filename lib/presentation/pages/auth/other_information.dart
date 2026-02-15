@@ -76,6 +76,8 @@ class _OtherInformationState extends State<OtherInformation> {
   String? _sortCodeError;
   String? _accountNumberError;
 
+  bool _countryValidationTriggered = false;
+
 
 /// helper methods ====================
 
@@ -194,10 +196,16 @@ class _OtherInformationState extends State<OtherInformation> {
           setState(() => _postCodeError = "Required");
           isValid = false;
         }
-        // Country dropdown → SNACKBAR
+        /// Country validation WITH trigger flag
         if (selectedCountry == null || selectedCountry!.trim().isEmpty) {
+          setState(() {
+            _countryValidationTriggered = true; ///← ONLY set when validation fails on submit
+          });
           SnackbarService.error("Please select your country");
           return false;
+        } else {
+          // Reset trigger when valid
+          setState(() => _countryValidationTriggered = false);
         }
 
         // Images → SnackBar immediately
@@ -539,6 +547,7 @@ class _OtherInformationState extends State<OtherInformation> {
               onSelect: (Country country) {
                 setState(() {
                   selectedCountry = country.name;
+                  _countryValidationTriggered = false; // Clear error on selection
                 });
               },
               countryListTheme: CountryListThemeData(
@@ -556,37 +565,23 @@ class _OtherInformationState extends State<OtherInformation> {
               ),
             );
           },
-          child: Container(
-            decoration: BoxDecoration(
-              border: Border.all(
-                color: (selectedCountry == null || selectedCountry!.isEmpty)
+          child: AbsorbPointer(
+            child: CustomTextField(
+              title: "Country", // ← Label stays BLACK (never turns red)
+              hintText: selectedCountry ?? "Select Country",
+              prefixIcon: const Icon(Icons.public_rounded),
+              suffixIcon: Icon(
+                Icons.keyboard_arrow_down_rounded,
+                color: _countryValidationTriggered &&
+                    (selectedCountry == null || selectedCountry!.trim().isEmpty)
                     ? Colors.red
-                    : Colors.grey.shade300,
-                width: 1.5,
+                    : Colors.grey,
               ),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: AbsorbPointer(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                child: Row(
-                  children: [
-                    const Icon(Icons.public_rounded, color: Colors.grey),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        selectedCountry ?? "Select Country *", // Show required indicator
-                        style: TextStyle(
-                          color: selectedCountry == null || selectedCountry!.isEmpty
-                              ? Colors.red
-                              : Colors.black,
-                        ),
-                      ),
-                    ),
-                    const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.grey),
-                  ],
-                ),
-              ),
+
+              errorText: _countryValidationTriggered &&
+                  (selectedCountry == null || selectedCountry!.trim().isEmpty)
+                  ? "Country is required"
+                  : null,
             ),
           ),
         ),

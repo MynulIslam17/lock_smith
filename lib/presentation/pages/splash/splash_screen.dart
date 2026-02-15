@@ -40,7 +40,7 @@ class _SplashScreenState extends State<SplashScreen> {
      await Future.delayed(Duration(seconds: 3));
       /// 2. Check actual login state AFTER validation
       if (authController.isLoggedIn) {
-        Get.offAllNamed(AppRoutes.login);
+        Get.offAllNamed(AppRoutes.bottomNav);
       } else {
         Get.offAllNamed(AppRoutes.login);
       }

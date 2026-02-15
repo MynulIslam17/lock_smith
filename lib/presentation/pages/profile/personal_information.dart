@@ -8,8 +8,11 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:lock_smith_car_service/core/constants/app_colors.dart';
 import 'package:lock_smith_car_service/core/constants/app_text_style.dart';
+import 'package:lock_smith_car_service/core/constants/app_url.dart';
 import 'package:lock_smith_car_service/core/utils/date_parser.dart';
+import 'package:lock_smith_car_service/core/utils/show_snackbar.dart';
 import 'package:lock_smith_car_service/gen/assets.gen.dart';
+import 'package:lock_smith_car_service/presentation/controllers/common_controller/reusable_multipart_controller.dart';
 import 'package:lock_smith_car_service/presentation/widgets/custom_button.dart';
 import 'package:lock_smith_car_service/presentation/widgets/custom_dropdown.dart';
 import 'package:lock_smith_car_service/presentation/widgets/custom_image_container.dart';
@@ -27,6 +30,7 @@ class PersonalInformation extends StatefulWidget {
 
 class _PersonalInformationState extends State<PersonalInformation> {
   final profileController = Get.find<GetProfileController>();
+  final updateController = Get.find<ReusableMultipartController>();
 
   /// textEditing Controller========================
   final TextEditingController _firstNameController = TextEditingController();
@@ -68,50 +72,70 @@ class _PersonalInformationState extends State<PersonalInformation> {
   @override
   void initState() {
     super.initState();
-    _fetchProfileData();
+    if(profileController.profileResponse==null){
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _fetchProfileData();
+      });
+    }else{
+      // Data already loaded, just populate fields
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _populateFieldsFromExistingData();
+      });
+    }
+
   }
 
   Future<void> _fetchProfileData() async {
     bool success = await profileController.getProfile();
     if (success && profileController.profileResponse != null) {
-      final data = profileController.profileResponse!.data;
-
-      // Map API data to Controllers
-      _firstNameController.text = data.firstName;
-      _lastNameController.text = data.lastName;
-      _emailController.text = data.email;
-      _phoneController.text = data.phoneNumber;
-      _workVehicleController.text = data.workVehicle;
-      _businessNameController.text = data.traderName;
-      _addressLine1Controller.text = data.addressLine1;
-      _addressLine2Controller.text = data.addressLine2;
-      _addressLine3Controller.text = data.addressLine3;
-      _cityController.text = data.city;
-      _stateController.text = data.state;
-      _postalCodeController.text = data.postalCode;
-
-      if (data.dateOfBirth != null) {
-        _dobController.text = data.dateOfBirth ?? "N/A";
-      }
-
-      // Payment Info
-      if (data.paymentInfo != null) {
-        _bankNameController.text = data.paymentInfo!.bankName;
-        _accountNameController.text = data.paymentInfo!.accountName;
-        _sortCodeController.text = data.paymentInfo!.bankCode;
-        _accountNumberController.text = data.paymentInfo!.accountNumber;
-      }
-
-      // Map Dropdowns
-      setState(() {
-        selectedYears = years.contains(data.workExperience) ? data.workExperience : null;
-        selectedType = businessType.contains(data.businessType) ? data.businessType : null;
-        String vatString = "${data.vatRate.toInt()}%";
-        selectedVat = vatList.contains(vatString) ? vatString : null;
-        selectedCountry = data.country.isNotEmpty ? data.country : null;
-      });
+      _populateFieldsFromExistingData();
     }
   }
+
+
+
+  void _populateFieldsFromExistingData() {
+    final data = profileController.profileResponse!.data;
+
+    // Map API data to Controllers
+    _firstNameController.text = data.firstName;
+    _lastNameController.text = data.lastName;
+    _emailController.text = data.email;
+    _phoneController.text = data.phoneNumber;
+    _workVehicleController.text = data.workVehicle;
+    _businessNameController.text = data.traderName;
+    _addressLine1Controller.text = data.addressLine1;
+    _addressLine2Controller.text = data.addressLine2;
+    _addressLine3Controller.text = data.addressLine3;
+    _cityController.text = data.city;
+    _stateController.text = data.state;
+    _postalCodeController.text = data.postalCode;
+
+    if (data.dateOfBirth != null) {
+      _dobController.text = data.dateOfBirth ?? "N/A";
+    }
+
+    // Payment Info
+    if (data.paymentInfo != null) {
+      _bankNameController.text = data.paymentInfo!.bankName;
+      _accountNameController.text = data.paymentInfo!.accountName;
+      _sortCodeController.text = data.paymentInfo!.bankCode;
+      _accountNumberController.text = data.paymentInfo!.accountNumber;
+    }
+
+    // Map Dropdowns
+    setState(() {
+      selectedYears = years.contains(data.workExperience) ? data.workExperience : null;
+      selectedType = businessType.contains(data.businessType) ? data.businessType : null;
+      String vatString = "${data.vatRate.toInt()}%";
+      selectedVat = vatList.contains(vatString) ? vatString : null;
+      selectedCountry = data.country.isNotEmpty ? data.country : null;
+    });
+  }
+
+
+
+
 
   Future<void> _pickImage(ImageSource source) async {
     final XFile? pickedImage = await picker.pickImage(source: source);
@@ -561,14 +585,76 @@ class _PersonalInformationState extends State<PersonalInformation> {
   Widget _buildActionButton() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 30),
-      child: CustomButton(
-        onPressed: () {
+      child: GetBuilder<ReusableMultipartController>(builder: (updateController) {
+        return CustomButton(
 
-
-
-        },
-        text: "Update profile",
-      ),
+          isLoading: updateController.isLoading,
+          onPressed: () => _handleUpdateProfile(),
+          text: "Update profile",
+        );
+      }),
     );
   }
+
+  Future<void> _handleUpdateProfile() async {
+    /// 1. Sanitize the dropdown values to match API expectations
+    // Removes the '%' and converts "5%" -> "5"
+    final String cleanVat = selectedVat?.replaceAll('%', '') ?? '0';
+
+    // /2. Prepare text fields
+    final Map<String, String> body = {
+      'first_name': _firstNameController.text.trim(),
+      'last_name': _lastNameController.text.trim(),
+      'phone_number': _phoneController.text.trim(),
+      'date_of_birth': _dobController.text.trim(),
+
+      // API expects "2", not "2 Years"
+      'work_experience': selectedYears ?? '',
+
+      'work_vehicle': _workVehicleController.text.trim(),
+      'business_type': selectedType ?? '',
+      'trader_name': _businessNameController.text.trim(),
+
+      // API expects 5, not "5%"
+      'vat_rate': cleanVat,
+
+      'address_line1': _addressLine1Controller.text.trim(),
+      'address_line2': _addressLine2Controller.text.trim(),
+      'address_line3': _addressLine3Controller.text.trim(),
+      'city': _cityController.text.trim(),
+      'state': _stateController.text.trim(),
+      'country': selectedCountry ?? "",
+      'postal_code': _postalCodeController.text.trim(),
+      'bank_name': _bankNameController.text.trim(),
+      'account_name': _accountNameController.text.trim(),
+      'bank_code': _sortCodeController.text.trim().replaceAll(RegExp(r'\D'), ''),
+      'account_number': _accountNumberController.text.trim().replaceAll(RegExp(r'\D'), ''),
+    };
+
+    // 3. Prepare files map
+    final Map<String, File> files = {};
+    if (profileImage != null) files['profile'] = profileImage!;
+    if (licenseFrontImg != null) files['front_photo'] = licenseFrontImg!;
+    if (licenseBackImg != null) files['back_photo'] = licenseBackImg!;
+
+    // 4. Execute Request
+    bool isSuccess = await updateController.sendMultipartRequest(
+         url:  AppUrl.updateProfile,
+         method: "PATCH",
+          fields: body,
+          files: files
+    );
+
+    if (isSuccess) {
+       SnackbarService.success("Profile updated successfully");
+      profileController.getProfile(); // Refresh the UI with new data
+    } else {
+      SnackbarService.error("Update failed");
+    }
+  }
+
+
+
+
+
 }
