@@ -14,7 +14,7 @@ import 'package:lock_smith_car_service/core/utils/status.dart';
 import 'package:lock_smith_car_service/data/my_jobs_model.dart';
 import 'package:lock_smith_car_service/presentation/controllers/common_controller/patch_controller.dart';
 import 'package:lock_smith_car_service/presentation/controllers/common_controller/reusable_multipart_controller.dart';
-import 'package:lock_smith_car_service/presentation/controllers/my_jobs_controller.dart';
+import 'package:lock_smith_car_service/presentation/controllers/jobs/my_jobs_controller.dart';
 import 'package:lock_smith_car_service/presentation/widgets/attend_date_field.dart';
 import 'package:lock_smith_car_service/presentation/widgets/car_info_card.dart';
 import 'package:lock_smith_car_service/presentation/widgets/client_info.dart';
@@ -23,7 +23,7 @@ import 'package:lock_smith_car_service/presentation/widgets/custom_image_contain
 import 'package:lock_smith_car_service/presentation/widgets/custom_imagepicker.dart';
 import 'package:shimmer/shimmer.dart';
 
-import '../../controllers/attend_job_details_controller.dart';
+import '../../controllers/jobs/attend_job_details_controller.dart';
 import '../../widgets/key_source_card.dart';
 
 class MyAttemptJobDetails extends StatefulWidget {
@@ -203,7 +203,7 @@ class _MyAttemptJobDetailsState extends State<MyAttemptJobDetails> {
                           address: job.location ?? "N/A",
                           imageUrl: job.profileUrl ?? "",
                           isBidded: true,
-                          providerBidPrice: job.offeredPrice.toString() ?? "0",
+                          providerBidPrice: job.quatationPrice.toString() ?? "0",
                           biddedColor: status == jobStatus.completed
                               ? AppColors.green400
                               : null,
@@ -222,7 +222,7 @@ class _MyAttemptJobDetailsState extends State<MyAttemptJobDetails> {
                           ),
                           const SizedBox(height: 10),
                           ElevatedButton.icon(
-                            onPressed: () {},
+                            onPressed: (){},
                             style: ElevatedButton.styleFrom(
                               fixedSize: Size(120, 50),
                               backgroundColor: AppColors.red500,
@@ -231,7 +231,7 @@ class _MyAttemptJobDetailsState extends State<MyAttemptJobDetails> {
                               ),
                             ),
                             label: Text(
-                              "555",
+                              job.offeredPrice.toString(),
                               style: AppTextStyle.h5_20_500(
                                 color: Colors.white,
                               ).copyWith(fontSize: 17),

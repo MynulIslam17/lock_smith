@@ -60,4 +60,31 @@ class ParserHelper {
 
   /// Alias for getStringMap (for better readability)
   static Map<String, dynamic> map(dynamic value) => getStringMap(value);
+
+  // =============== NEW HELPERS (ADDED BELOW) ===============
+  /// Safely parse Boolean from multiple formats
+  static bool getBool(dynamic value, {bool defaultValue = false}) {
+    if (value == null) return defaultValue;
+    if (value is bool) return value;
+    if (value is String) {
+      final trimmed = value.trim().toLowerCase();
+      if (trimmed == 'true' || trimmed == '1' || trimmed == 'yes') return true;
+      if (trimmed == 'false' || trimmed == '0' || trimmed == 'no') return false;
+    }
+    if (value is int) return value == 1;
+    if (value is double) return value == 1.0;
+    return defaultValue;
+  }
+
+  /// Safely get List (returns new mutable list)
+  static List<dynamic> getList(dynamic value) {
+    if (value is List) return List<dynamic>.from(value);
+    return [];
+  }
+
+  /// Convert ANY non-null value to trimmed String (for numeric IDs, account numbers, etc.)
+  static String getAnyString(dynamic value, {String defaultValue = ''}) {
+    if (value == null) return defaultValue;
+    return value.toString().trim();
+  }
 }

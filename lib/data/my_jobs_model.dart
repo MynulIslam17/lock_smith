@@ -210,7 +210,8 @@ class JobModel {
   final DateTime deadlineDate;
   final String countDown;
   final String postedAgo;
-  final int offeredPrice;
+  final int offeredPrice;/// this is the price of quatation winner
+  final int quatationPrice;/// this is my given quatation
   final List<UncompletedIssueModel> uncompletedIssues;
 
   // Optional fields
@@ -246,6 +247,7 @@ class JobModel {
     required this.countDown,
     required this.postedAgo,
     required this.offeredPrice,
+    required this.quatationPrice,
     required this.uncompletedIssues,
     this.assigneeMechanicId,
     this.invoiceId,
@@ -310,6 +312,7 @@ class JobModel {
       countDown: ParserHelper.getString(json['count_down']),
       postedAgo: ParserHelper.getString(json['posted_ago']),
       offeredPrice: ParserHelper.getInt(json['offered_price']),
+      quatationPrice: ParserHelper.getInt(json["quatation_price"]),
       uncompletedIssues: uncompletedIssues,
 
       // Optional fields

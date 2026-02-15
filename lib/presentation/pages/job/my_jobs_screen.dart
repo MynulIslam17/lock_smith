@@ -3,7 +3,7 @@ import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:get/get.dart';
 import 'package:lock_smith_car_service/core/constants/app_text_style.dart';
 import 'package:lock_smith_car_service/core/utils/status.dart';
-import 'package:lock_smith_car_service/presentation/controllers/my_jobs_controller.dart';
+import 'package:lock_smith_car_service/presentation/controllers/jobs/my_jobs_controller.dart';
 import 'package:lock_smith_car_service/presentation/widgets/custom_text_field.dart';
 import 'package:lock_smith_car_service/routes/app_routes.dart';
 import 'package:lottie/lottie.dart';
@@ -166,7 +166,7 @@ class _MyJobsScreenState extends State<MyJobsScreen> with TickerProviderStateMix
           // Content area states
           if (controller.isLoading) ...[
             SliverFillRemaining(
-              child: Center(child: SpinKitCircle(color: Colors.red)),
+              child: Center(child: SpinKitWave(color: Colors.red,size: 20,)),
             )
           ] else if (!controller.isLoading && !controller.hasJobs) ...[
             SliverFillRemaining(

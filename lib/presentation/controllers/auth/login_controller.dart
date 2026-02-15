@@ -3,7 +3,7 @@ import 'package:lock_smith_car_service/core/constants/app_url.dart';
 import 'package:lock_smith_car_service/core/network/network_caller.dart';
 import 'package:lock_smith_car_service/core/network/network_response.dart';
 import 'package:lock_smith_car_service/presentation/controllers/auth/auth_controller.dart';
-import '../../data/user_model.dart';
+import '../../../data/user_model.dart';
 
 
 class LoginController extends GetxController {

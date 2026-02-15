@@ -6,7 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:lock_smith_car_service/core/constants/app_url.dart';
 import 'package:lock_smith_car_service/core/utils/show_snackbar.dart';
 import 'package:lock_smith_car_service/presentation/controllers/common_controller/post_controller.dart';
-import 'package:lock_smith_car_service/presentation/controllers/login_controller.dart';
+import 'package:lock_smith_car_service/presentation/controllers/auth/login_controller.dart';
 import 'package:lock_smith_car_service/presentation/widgets/custom_rich_text.dart';
 import 'package:lock_smith_car_service/routes/app_routes.dart';
 import '../../../core/constants/app_colors.dart';
