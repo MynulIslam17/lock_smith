@@ -59,6 +59,7 @@ abstract class AppUrl {
 
   static const String updateProfile="$baseUrl/user/update-my-profile";
   static const String getProfile="$baseUrl/user/get-my-profile";
+  static const String getPaymentHistory="$baseUrl/invoice/my-invoice";
 
 
 

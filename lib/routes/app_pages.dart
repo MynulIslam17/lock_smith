@@ -71,7 +71,7 @@ abstract class AppPages {
     GetPage(name: AppRoutes.terms, page:()=>TermsScreen()),
     GetPage(name: AppRoutes.aboutUs, page:()=>AboutScreen()),
     GetPage(name: AppRoutes.support, page:()=>SupportScreen()),
-    GetPage(name: AppRoutes.jobPaymentHistory, page:()=>JobPaymentHistoryScren()),
+    GetPage(name: AppRoutes.jobPaymentHistory, page:()=>JobPaymentHistoryScren(),binding:ProfileBindings()),
     GetPage(name: AppRoutes.jobInvoice, page:()=>JobInvoiceScreen()),
 
 
