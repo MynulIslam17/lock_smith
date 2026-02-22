@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:get/get.dart';
 import 'package:lock_smith_car_service/core/constants/app_url.dart';
 import 'package:lock_smith_car_service/core/network/network_caller.dart';
@@ -5,11 +7,14 @@ import 'package:lock_smith_car_service/core/network/network_response.dart';
 import 'package:lock_smith_car_service/data/my_jobs_model.dart';
 
 class MyJobsController extends GetxController {
+
   // Private state variables
+  Timer? _searchDebounce;
   JobDataResponse? _jobDataResponse;
   bool _isLoading = false;
   String? _errorMessage;
   String? _currentStatus; ///this chack result  match with selected tabs
+  String _searchQuery = "";
 
   // Public getters (safe access)
   bool get isLoading => _isLoading;
@@ -25,6 +30,20 @@ class MyJobsController extends GetxController {
   int get totalJobs => pagination?.totalResults ?? 0;
   bool get hasMoreJobs => (pagination?.currentPage ?? 0) < (pagination?.totalPages ?? 0);
 
+
+
+// Search Logic
+  void onSearchChanged(String query, String status) {
+    _searchQuery = query;
+
+    // 1. Cancel the previous timer if the user is still typing
+    if (_searchDebounce?.isActive ?? false) _searchDebounce!.cancel();
+
+    // 2. Start a new timer
+    _searchDebounce = Timer(const Duration(milliseconds: 500), () {
+      fetchJobs(status); // This only runs after 500ms of no typing
+    });
+  }
   Future<void> fetchJobs(String status) async {
     _isLoading = true;
     _errorMessage = null;
@@ -34,7 +53,7 @@ class MyJobsController extends GetxController {
 
     try {
       NetworkResponse response = await Get.find<NetworkCaller>()
-          .getRequest(url: AppUrl.myJobs(status));
+          .getRequest(url: AppUrl.myJobs(status,search: _searchQuery));
 
       /// IGNORE stale responses from previous tabs
       if(_currentStatus!=status){
@@ -69,4 +88,14 @@ class MyJobsController extends GetxController {
     _errorMessage = null;
     update();
   }
+  void clearSearch() {
+    _searchQuery = "";
+  }
+
+  @override
+  void onClose() {
+    _searchDebounce?.cancel();
+    super.onClose();
+  }
+
 }

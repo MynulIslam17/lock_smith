@@ -43,10 +43,10 @@ class NetworkCaller {
 
       final decoded = jsonDecode(response.body);
 
-      if (response.statusCode == 200) {
+      if (response.statusCode == 200 || response.statusCode == 201) {
         return NetworkResponse(
           isSuccess: true,
-          statusCode: 200,
+          statusCode: response.statusCode,
           body: decoded,
         );
       } else if (response.statusCode == 401) {

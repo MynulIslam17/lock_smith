@@ -12,6 +12,8 @@ import '../../../core/constants/app_text_style.dart';
 import '../../../core/constants/app_url.dart';
 import '../../../core/utils/show_snackbar.dart';
 import '../../../routes/app_routes.dart';
+import '../../controllers/auth/auth_controller.dart';
+import '../../controllers/auth/bottom_nav_controller.dart';
 import '../../controllers/common_controller/post_controller.dart';
 import '../../widgets/custom_button.dart';
 import '../../widgets/tittle_subtitle.dart';
@@ -30,6 +32,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   String? tempToken;
 
   final  resetController=Get.find<BasePostController>();
+  final  authController=Get.find<AuthController>();
   final  _formKey=GlobalKey<FormState>();
 
 
@@ -55,6 +58,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       body: LayoutBuilder(
         builder: (controller, constraint) {
           return Padding(
@@ -236,47 +240,41 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
 
 
-  void _resetHandler()async{
+  void _resetHandler() async {
+    if (_formKey.currentState!.validate()) {
+      bool result = await resetController.postWithTempToken(
+        url: AppUrl.resetPass,
+        body: {
+          "newPassword": passTEController.text,
+          "confirmPassword": confirmPassTEController.text
+        },
+        tempToken: tempToken,
+      );
+
+      if (result) {
+        SnackbarService.success("Password updated successfully!");
 
 
-    if(_formKey.currentState!.validate()){
+        final bool isLoggedIn = authController.isLoggedIn;
+
+        if (isLoggedIn) {
+
+          Get.find<BottomNavController>().goToProfile();
 
 
-      bool result=await  resetController.postWithTempToken(url: AppUrl.resetPass, body:{
-        "newPassword": passTEController.text,
-        "confirmPassword": confirmPassTEController.text
-
-      },tempToken: tempToken);
-
-      if(result){
-
-
-        _bottomSheet();
-
-
-
-
-
-      }else{
-
+          Get.offAllNamed(AppRoutes.bottomNav);
+        } else {
+          // Show the success sheet for logged-out users
+          _bottomSheet();
+        }
+      } else {
         SnackbarService.error(resetController.errorMessage ?? "Something Went wrong");
-
       }
 
 
-
-
-      Get.toNamed(AppRoutes.resetPass);
-
-    }else{
-
-      SnackbarService.error("Fill all the filled");
-
+    } else {
+      SnackbarService.error("Please fill all the fields");
     }
-
-
-
-
   }
 
 
