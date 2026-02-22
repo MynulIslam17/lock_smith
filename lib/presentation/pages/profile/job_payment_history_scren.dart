@@ -24,6 +24,8 @@ class JobPaymentHistoryScren extends StatefulWidget {
 
 class _JobPaymentHistoryScrenState extends State<JobPaymentHistoryScren> {
   final JobPaymentHistoryController controller = Get.find<JobPaymentHistoryController>();
+  final searchController = TextEditingController();
+
 
   @override
   void initState() {
@@ -55,8 +57,25 @@ class _JobPaymentHistoryScrenState extends State<JobPaymentHistoryScren> {
               children: [
                 // Search bar - always visible
                 CustomTextField(
+                  controller: searchController,
                   hintText: "Search jobs",
-                  prefixIcon: SvgPicture.asset(Assets.icons.search),
+                  prefixIcon: const Icon(Icons.search, color: AppColors.red500),
+
+                  suffixIcon: searchController.text.isNotEmpty
+                      ? IconButton(
+                    icon:  Icon(Icons.cancel, color: AppColors.red500),
+                    onPressed: () {
+                      searchController.clear(); // Clear the text
+                      controller.clearSearch();
+                      controller.getPaymentHistory();
+                      setState(() {});
+                    },
+                  )
+                      : null,
+                  onChanged: (value) {
+                    setState(() {}); // Triggers the build to check searchController.text.isNotEmpty
+                    controller.onSearchChanged(value);
+                  },
                 ),
                 const SizedBox(height: 16),
 

@@ -179,7 +179,7 @@ class _MyJobsScreenState extends State<MyJobsScreen>
                     CustomTextField(
                       controller: searchControler,
                       hintText: "Search jobs",
-                      prefixIcon: const Icon(Icons.search, color: Colors.red),
+                      prefixIcon: const Icon(Icons.search, color: AppColors.red500),
                       onChanged: (value) {
                         setState(() {});
                         controller.onSearchChanged(value, getJobStatus(status));

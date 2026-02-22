@@ -37,7 +37,7 @@ abstract class AppUrl {
 
   static String myJobs(String status, {String? search}) {
     String url = '$baseUrl/jobs/my-jobs/all?status=$status';
-    if (search != null&& search.trim().isNotEmpty) {
+    if (search != null && search.trim().isNotEmpty) {
       url += '&search=${Uri.encodeComponent(search.trim())}';
     }
 
@@ -54,7 +54,18 @@ abstract class AppUrl {
 
   static const String updateProfile = "$baseUrl/user/update-my-profile";
   static const String getProfile = "$baseUrl/user/get-my-profile";
-  static const String getPaymentHistory = "$baseUrl/invoice/my-invoice";
+
+  static String getPaymentHistory({String? search}) {
+
+    String url = "$baseUrl/invoice/my-invoice";
+
+    if (search != null && search.trim().isNotEmpty) {
+      url += "?search=${Uri.encodeComponent(search.trim())}";
+    }
+
+    return url;
+  }
+
   static String getSingleInvoice(String id) => "$baseUrl/invoice/find/$id";
   static const String changePass = "$baseUrl/auth/change-password";
 }
