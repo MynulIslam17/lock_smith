@@ -16,6 +16,7 @@ import 'package:lock_smith_car_service/presentation/widgets/custom_text_field.da
 import 'package:lock_smith_car_service/routes/app_routes.dart';
 
 import '../../../core/constants/app_colors.dart';
+import '../../../core/utils/validators.dart';
 
 class ChangePasswordScreen extends StatefulWidget {
   const ChangePasswordScreen({super.key});
@@ -25,8 +26,44 @@ class ChangePasswordScreen extends StatefulWidget {
 }
 
 class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
-  final baseController = Get.find<BasePostController>();
+  late final BasePostController baseController;
   final authController = Get.find<AuthController>();
+
+  final oldPassTEController = TextEditingController();
+  final newPassController = TextEditingController();
+  final confirmPassController = TextEditingController();
+
+  final _formKey = GlobalKey<FormState>();
+
+  bool get _isFormValid =>
+      oldPassTEController.text.trim().isNotEmpty &&
+          newPassController.text.trim().isNotEmpty &&
+          confirmPassController.text.trim().isNotEmpty &&
+          newPassController.text == confirmPassController.text;
+  @override
+  void initState() {
+    super.initState();
+
+    if (!Get.isRegistered<BasePostController>(tag: "change_password")) {
+      Get.put(BasePostController(), tag: "change_password");
+    }
+
+    baseController = Get.find<BasePostController>(tag: "change_password");
+
+    oldPassTEController.addListener(() => setState(() {}));
+    newPassController.addListener(() => setState(() {}));
+    confirmPassController.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    Get.delete<BasePostController>(tag: "change_password");
+
+    oldPassTEController.dispose();
+    newPassController.dispose();
+    confirmPassController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -43,103 +80,157 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
         centerTitle: true,
       ),
 
-      body: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
-        child: Column(
-          children: [
-            CustomTextField(
-              title: 'Old Password',
-              hintText: "Enter password",
-              isPassword: true,
-              isObscureText: true,
-            ),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
+          child: Form(
 
-            const SizedBox(height: 16),
-            CustomTextField(
-              title: 'Set New Password',
-              hintText: "Enter password",
-              isPassword: true,
-              isObscureText: true,
-            ),
+            key: _formKey,
+            child: Column(
+              children: [
+                CustomTextField(
+                  controller: oldPassTEController,
+                  title: 'Old Password',
+                  hintText: "Enter password",
+                  isPassword: true,
+                  isObscureText: true,
+                  autoValidateMode: AutovalidateMode.onUserInteraction,
+                  validator: validatePassword,
 
-            const SizedBox(height: 16),
-            CustomTextField(
-              title: 'Re-enter new Password',
-              hintText: "Enter password",
-              isPassword: true,
-              isObscureText: true,
-              suffixIcon: SvgPicture.asset("assets/icons/lock.svg"),
-            ),
+                ),
 
-            const SizedBox(height: 10),
+                const SizedBox(height: 16),
+                CustomTextField(
+                  controller: newPassController,
+                  title: 'Set New Password',
+                  hintText: "Enter password",
+                  isPassword: true,
+                  isObscureText: true,
+                  validator: validatePassword,
+                  autoValidateMode: AutovalidateMode.onUserInteraction,
+                ),
 
-            GetBuilder<BasePostController>(
-              builder: (controller) {
-                return controller.isLoading
-                    ? Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 20),
-                            child: SpinKitCircle(
-                              color: AppColors.red500,
-                              size: 30,
+                const SizedBox(height: 16),
+                CustomTextField(
+                  controller: confirmPassController,
+                  title: 'Re-enter new Password',
+                  hintText: "Enter password",
+                  isPassword: true,
+                  isObscureText: true,
+                  autoValidateMode: AutovalidateMode.onUserInteraction,
+                  validator: (value) => validateConfirmPassword(value, newPassController.text),
+                  suffixIcon: SvgPicture.asset("assets/icons/lock.svg"),
+                ),
+
+                const SizedBox(height: 10),
+
+                GetBuilder<BasePostController>(
+                  builder: (controller) {
+                    return controller.isLoading
+                        ? Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 20,
+                                ),
+                                child: SpinKitCircle(
+                                  color: AppColors.red500,
+                                  size: 30,
+                                ),
+                              ),
+                            ],
+                          )
+                        : Align(
+                            alignment: Alignment.topRight,
+                            child: CustomRichText(
+                              parts: [
+                                TextPart(
+                                  text: "Forgot password?",
+                                  style: AppTextStyle.body_3_12(),
+                                  onTap: () async {
+                                    if (authController.userModel?.email != null) {
+                                      bool result = await controller
+                                          .postWithTempToken(
+                                            url: AppUrl.forgetPass,
+                                            body: {
+                                              "email":
+                                                  authController.userModel!.email,
+                                            },
+                                          );
+
+                                      if (result) {
+                                        SnackbarService.success(
+                                          "OTP sent successfully",
+                                        );
+
+                                        String? token = controller.getToken!;
+
+                                        Get.toNamed(
+                                          AppRoutes.pinCode,
+                                          arguments: {
+                                            "tempToken": token,
+                                            "email":
+                                                authController.userModel?.email,
+                                          },
+                                        );
+                                      } else {
+                                        SnackbarService.error(
+                                          controller.errorMessage ??
+                                              "Something went wrong",
+                                        );
+                                      }
+                                    }
+                                  },
+                                ),
+                              ],
                             ),
-                          ),
-                        ],
-                      )
-                    : Align(
-                        alignment: Alignment.topRight,
-                        child: CustomRichText(
-                          parts: [
-                            TextPart(
-                              text: "Forgot password?",
-                              style: AppTextStyle.body_3_12(),
-                              onTap: () async {
-                                if (authController.userModel?.email != null) {
-                                  bool result = await controller
-                                      .postWithTempToken(
-                                        url: AppUrl.forgetPass,
-                                        body: {
-                                          "email":
-                                              authController.userModel!.email,
-                                        },
-                                      );
+                          );
+                  },
+                ),
+                const SizedBox(height: 32),
 
-                                  if (result) {
-
-                                    SnackbarService.success("OTP sent successfully");
-
-                                    String? token = controller.getToken!;
-
-                                    Get.toNamed(
-                                      AppRoutes.pinCode,
-                                      arguments: {
-                                        "tempToken": token,
-                                        "email":
-                                            authController.userModel?.email,
-                                      },
-                                    );
-                                  } else {
-                                    SnackbarService.error(
-                                      controller.errorMessage ??
-                                          "Something went wrong",
-                                    );
-                                  }
-                                }
-                              },
-                            ),
-                          ],
-                        ),
-                      );
-              },
+                GetBuilder<BasePostController>(
+                  tag: "change_password",
+                  builder: (controller) {
+                    return CustomButton(
+                      isLoading: controller.isLoading,
+                      text: "Reset Password",
+                      onPressed: _isFormValid ? _resetHandler : null,
+                    );
+                  },
+                ),
+              ],
             ),
-            const SizedBox(height: 32),
-
-            CustomButton(text: "Reset Password", onPressed: () {}),
-          ],
+          ),
         ),
       ),
     );
+  }
+
+  void _resetHandler() async {
+
+    if (!_formKey.currentState!.validate()) return;
+
+    bool result = await baseController.postData(
+      url: AppUrl.changePass,
+      body: {"oldPassword":oldPassTEController.text,
+        "newPassword":newPassController.text,
+        "confirmPassword":confirmPassController.text
+
+      },
+    );
+
+    if (result) {
+      oldPassTEController.clear();
+      newPassController.clear();
+      confirmPassController.clear();
+      SnackbarService.success("Password updated successfully!");
+      Get.back();
+    } else {
+      SnackbarService.error(
+        baseController.errorMessage ?? "Something Went wrong",
+      );
+    }
   }
 }

@@ -7,6 +7,7 @@ import 'package:get/get_core/src/get_main.dart';
 import 'package:lock_smith_car_service/core/constants/app_colors.dart';
 import 'package:lock_smith_car_service/core/constants/app_text_style.dart';
 import 'package:lock_smith_car_service/presentation/controllers/%20profile/get_profile_controller.dart';
+import 'package:lock_smith_car_service/presentation/controllers/auth/auth_controller.dart';
 import 'package:lock_smith_car_service/presentation/widgets/custom_button.dart';
 import 'package:lock_smith_car_service/routes/app_routes.dart';
 
@@ -158,6 +159,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
 
 
+  /// logout dialog
 
   void _logoutDialog(BuildContext context)async{
 
@@ -220,7 +222,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     SizedBox(
                       width: 80,
                       child: ElevatedButton(
-                        onPressed: () {
+                        onPressed: () async{
+                          await Get.find<AuthController>().logout();
                           Get.offAllNamed(AppRoutes.login);
                         },
                         style: ElevatedButton.styleFrom(

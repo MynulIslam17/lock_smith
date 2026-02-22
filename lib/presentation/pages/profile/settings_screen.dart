@@ -43,73 +43,75 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
 
 
-      body: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 20),
-        child: Column(
-
-          children: [
-
-
-
-            ...List.generate(profileItems.length, (index){
-
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20,vertical: 8),
-                child: Card(
-                  color: Colors.white,
-                  child: ListTile(
-                    contentPadding: EdgeInsets.symmetric(horizontal: 16,vertical: 12),
-
-
-                    leading: SvgPicture.asset(profileItems[index]["icon"]),
-                    
-                    title: Text(profileItems[index]["title"]),
-
-                    trailing: SvgPicture.asset("assets/icons/arrow.svg"),
-
-                    onTap: (){
-
-                      if(index==0){
-
-                        Get.toNamed(AppRoutes.changePass);
-
-                      }else if(index==1){
-
-                        Get.toNamed(AppRoutes.privacy);
-
-                      }else if(index==2){
-                        Get.toNamed(AppRoutes.terms);
-
-                      }else if(index==3){
-
-                        Get.toNamed(AppRoutes.aboutUs);
-
-                      }else{
-                        Get.toNamed(AppRoutes.support);
-
-                      }
-
-
-
-                    },
-
-
-
-
-
-
-
-
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 20),
+          child: Column(
+        
+            children: [
+        
+        
+        
+              ...List.generate(profileItems.length, (index){
+        
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20,vertical: 8),
+                  child: Card(
+                    color: Colors.white,
+                    child: ListTile(
+                      contentPadding: EdgeInsets.symmetric(horizontal: 16,vertical: 12),
+        
+        
+                      leading: SvgPicture.asset(profileItems[index]["icon"]),
+                      
+                      title: Text(profileItems[index]["title"]),
+        
+                      trailing: SvgPicture.asset("assets/icons/arrow.svg"),
+        
+                      onTap: (){
+        
+                        if(index==0){
+        
+                          Get.toNamed(AppRoutes.changePass);
+        
+                        }else if(index==1){
+        
+                          Get.toNamed(AppRoutes.privacy);
+        
+                        }else if(index==2){
+                          Get.toNamed(AppRoutes.terms);
+        
+                        }else if(index==3){
+        
+                          Get.toNamed(AppRoutes.aboutUs);
+        
+                        }else{
+                          Get.toNamed(AppRoutes.support);
+        
+                        }
+        
+        
+        
+                      },
+        
+        
+        
+        
+        
+        
+        
+        
+                    ),
                   ),
-                ),
-              );
-
-            })
-
-
-
-          ],
-
+                );
+        
+              })
+        
+        
+        
+            ],
+        
+          ),
         ),
       ),
 

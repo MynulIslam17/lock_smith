@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:get/get.dart';
+import 'package:lock_smith_car_service/presentation/controllers/auth/bottom_nav_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../data/user_model.dart';
 import '../../../routes/app_routes.dart';
@@ -60,6 +61,7 @@ class AuthController extends GetxController {
 
   Future<void> logout() async {
     await clearUserData();
+    Get.find<BottomNavController>().reset();
     update();
     Get.offAllNamed(AppRoutes.login);
   }

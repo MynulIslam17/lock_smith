@@ -10,6 +10,7 @@ abstract class AppUrl {
   static const String forgetPass = "$baseUrl/auth/forgot-password";
   static const String verifyOtp = "$baseUrl/auth/forgot-otp-verify";
   static const String resetPass = "$baseUrl/auth/reset-password";
+
   static const String resendOtp = "$baseUrl/auth/resend-otp";
 
   /// =========================jobs===================================
@@ -55,4 +56,5 @@ abstract class AppUrl {
   static const String getProfile = "$baseUrl/user/get-my-profile";
   static const String getPaymentHistory = "$baseUrl/invoice/my-invoice";
   static String getSingleInvoice(String id) => "$baseUrl/invoice/find/$id";
+  static const String changePass = "$baseUrl/auth/change-password";
 }
