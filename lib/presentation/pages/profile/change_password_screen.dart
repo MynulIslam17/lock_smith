@@ -8,7 +8,6 @@ import 'package:get/get_navigation/src/extension_navigation.dart';
 import 'package:lock_smith_car_service/core/constants/app_text_style.dart';
 import 'package:lock_smith_car_service/core/constants/app_url.dart';
 import 'package:lock_smith_car_service/core/utils/show_snackbar.dart';
-import 'package:lock_smith_car_service/presentation/controllers/auth/auth_controller.dart';
 import 'package:lock_smith_car_service/presentation/controllers/common_controller/post_controller.dart';
 import 'package:lock_smith_car_service/presentation/widgets/custom_button.dart';
 import 'package:lock_smith_car_service/presentation/widgets/custom_rich_text.dart';
@@ -16,6 +15,7 @@ import 'package:lock_smith_car_service/presentation/widgets/custom_text_field.da
 import 'package:lock_smith_car_service/routes/app_routes.dart';
 
 import '../../../core/constants/app_colors.dart';
+import '../../../core/storage/auth_controller.dart';
 import '../../../core/utils/validators.dart';
 
 class ChangePasswordScreen extends StatefulWidget {

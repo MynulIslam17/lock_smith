@@ -366,7 +366,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                                     );
 
                                     if (result) {
-                                      Navigator.pop(context);
+                                      Navigator.of(context).pop();
                                     }
                                   }
                                 },

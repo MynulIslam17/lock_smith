@@ -285,7 +285,7 @@ class JobModel {
     }
 
     // === DATES ===
-    final attendDate = ParserHelper.getDate(json['attend_date'])?? DateTime.now();
+    final attendDate = ParserHelper.getDate(json['attend_date'])??DateTime(2000);
 
     final deadlineDate = ParserHelper.getDate(json['date_line']) ?? DateTime.now();
     final createdAt = ParserHelper.getDate(json['created_at']) ?? DateTime.now();

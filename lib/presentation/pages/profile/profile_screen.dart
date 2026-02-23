@@ -7,10 +7,10 @@ import 'package:get/get_core/src/get_main.dart';
 import 'package:lock_smith_car_service/core/constants/app_colors.dart';
 import 'package:lock_smith_car_service/core/constants/app_text_style.dart';
 import 'package:lock_smith_car_service/presentation/controllers/%20profile/get_profile_controller.dart';
-import 'package:lock_smith_car_service/presentation/controllers/auth/auth_controller.dart';
 import 'package:lock_smith_car_service/presentation/widgets/custom_button.dart';
 import 'package:lock_smith_car_service/routes/app_routes.dart';
 
+import '../../../core/storage/auth_controller.dart';
 import '../../widgets/custom_image_container.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -29,7 +29,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     {"title": "Settings ", "icon": "assets/icons/settings.svg"},
 
-    {"title": "JOB Payment History ", "icon": "assets/icons/paper.svg"},
+    {"title": "Job Payment History ", "icon": "assets/icons/paper.svg"},
 
     {"title": "Logout", "icon": "assets/icons/logout.svg"},
   ];

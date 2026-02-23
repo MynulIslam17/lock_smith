@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:lock_smith_car_service/presentation/controllers/jobs/all_jobs_controller.dart';
-import 'package:lock_smith_car_service/presentation/controllers/auth/auth_controller.dart';
+
 import 'package:lock_smith_car_service/routes/app_routes.dart';
 import 'package:lottie/lottie.dart';
 import 'package:table_calendar/table_calendar.dart';
@@ -15,6 +15,7 @@ import 'package:lock_smith_car_service/presentation/widgets/custom_text_field.da
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:shimmer/shimmer.dart';
 
+import '../../../core/storage/auth_controller.dart';
 import '../../../core/utils/date_parser.dart';
 import '../../../gen/assets.gen.dart';
 import '../../widgets/custom_image_container.dart';

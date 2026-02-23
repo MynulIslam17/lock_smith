@@ -10,9 +10,10 @@ import 'package:lock_smith_car_service/presentation/widgets/custom_text_field.da
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_text_style.dart';
 import '../../../core/constants/app_url.dart';
+import '../../../core/storage/auth_controller.dart';
 import '../../../core/utils/show_snackbar.dart';
 import '../../../routes/app_routes.dart';
-import '../../controllers/auth/auth_controller.dart';
+
 import '../../controllers/auth/bottom_nav_controller.dart';
 import '../../controllers/common_controller/post_controller.dart';
 import '../../widgets/custom_button.dart';
