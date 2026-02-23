@@ -7,7 +7,7 @@
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_instance/src/extension_instance.dart';
 import 'package:get/get_navigation/src/extension_navigation.dart';
-import 'package:lock_smith_car_service/presentation/controllers/auth/auth_controller.dart';
+import 'package:lock_smith_car_service/core/storage/auth_controller.dart';
 
 import '../../routes/app_routes.dart';
 import 'network_caller.dart';

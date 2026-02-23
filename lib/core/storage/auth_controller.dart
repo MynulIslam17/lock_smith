@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../../data/user_model.dart';
-import '../../../routes/app_routes.dart';
+import '../../data/user_model.dart';
+import '../../routes/app_routes.dart';
 
 class AuthController extends GetxController {
   static const String _tokenKey = 'access-token';

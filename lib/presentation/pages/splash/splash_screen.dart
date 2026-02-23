@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lock_smith_car_service/presentation/controllers/auth/auth_controller.dart';
+import 'package:lock_smith_car_service/core/storage/auth_controller.dart';
 
 
 import '../../../core/constants/app_colors.dart';
