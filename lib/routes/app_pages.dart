@@ -1,4 +1,5 @@
 
+import 'package:lock_smith_car_service/presentation/bindings/profile_bindings.dart';
 import 'package:lock_smith_car_service/presentation/pages/about/about_screen.dart';
 import 'package:lock_smith_car_service/presentation/pages/about/privacy_screen.dart';
 import 'package:lock_smith_car_service/presentation/pages/about/supprt_screen.dart';
@@ -57,7 +58,8 @@ abstract class AppPages {
 
     //// profile
 
-    GetPage(name: AppRoutes.personalInfo, page:()=>PersonalInformation()),
+    GetPage(name: AppRoutes.personalInfo, page:()=>PersonalInformation(),
+    binding: ProfileBindings()),
     GetPage(name: AppRoutes.settingScreen, page:()=>SettingsScreen()),
     GetPage(name: AppRoutes.changePass, page:()=>ChangePasswordScreen()),
 
@@ -69,8 +71,8 @@ abstract class AppPages {
     GetPage(name: AppRoutes.terms, page:()=>TermsScreen()),
     GetPage(name: AppRoutes.aboutUs, page:()=>AboutScreen()),
     GetPage(name: AppRoutes.support, page:()=>SupportScreen()),
-    GetPage(name: AppRoutes.jobPaymentHistory, page:()=>JobPaymentHistoryScren()),
-    GetPage(name: AppRoutes.jobInvoice, page:()=>JobInvoiceScreen()),
+    GetPage(name: AppRoutes.jobPaymentHistory, page:()=>JobPaymentHistoryScren(),binding:ProfileBindings()),
+    GetPage(name: AppRoutes.jobInvoice, page:()=>JobInvoiceScreen(),binding: ProfileBindings()),
 
 
   ];

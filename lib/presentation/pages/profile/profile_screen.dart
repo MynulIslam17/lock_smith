@@ -6,6 +6,8 @@ import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:lock_smith_car_service/core/constants/app_colors.dart';
 import 'package:lock_smith_car_service/core/constants/app_text_style.dart';
+import 'package:lock_smith_car_service/presentation/controllers/%20profile/get_profile_controller.dart';
+import 'package:lock_smith_car_service/presentation/controllers/auth/auth_controller.dart';
 import 'package:lock_smith_car_service/presentation/widgets/custom_button.dart';
 import 'package:lock_smith_car_service/routes/app_routes.dart';
 
@@ -19,6 +21,9 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
+
+  late final profileController=Get.put(GetProfileController());
+
   List<Map<String, dynamic>> profileItems = [
     {"title": "Personal information", "icon": "assets/icons/user.svg"},
 
@@ -28,6 +33,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     {"title": "Logout", "icon": "assets/icons/logout.svg"},
   ];
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+
+
+      profileController.getProfile();
+
+
+
+
+
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -60,12 +79,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   child: Column(
                     children: [
-                      CustomCachedImage(
-                        imageUrl: 'assets/images/profile.jpg',
-                        isCircle: true,
-                        width: 120,
-                        height: 120,
-                      ),
+                      GetBuilder<GetProfileController>(builder: (controller){
+                        final profileUrl=controller.profileResponse?.data.profileUrl;
+
+                        return CustomCachedImage(
+
+                          imageUrl: profileUrl,
+                          isCircle: true,
+                          width: 120,
+                          height: 120,
+
+                        );
+                      })
                     ],
                   ),
                 ),
@@ -134,6 +159,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
 
 
+  /// logout dialog
 
   void _logoutDialog(BuildContext context)async{
 
@@ -196,7 +222,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     SizedBox(
                       width: 80,
                       child: ElevatedButton(
-                        onPressed: () {
+                        onPressed: () async{
+                          await Get.find<AuthController>().logout();
                           Get.offAllNamed(AppRoutes.login);
                         },
                         style: ElevatedButton.styleFrom(
