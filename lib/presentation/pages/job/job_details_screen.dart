@@ -158,7 +158,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                         Expanded(
                           child: AttendDateField(
                             label: "Post Date",
-                            value: job?.postedAgo ?? "",
+                            value: DateParserHelper.toDisplayDate(job?.createdAt),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -367,6 +367,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
 
                                     if (result) {
                                       Navigator.of(context).pop();
+                                      Get.back();
                                     }
                                   }
                                 },

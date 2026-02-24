@@ -77,7 +77,7 @@ class JobCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    "MAKE:",
+                    "Make:",
                     style:
                     AppTextStyle.sub_h4_16(color: Colors.black),
                   ),
@@ -109,7 +109,7 @@ class JobCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    "LOCATION:",
+                    "Location:",
                     style:
                     AppTextStyle.sub_h4_16(color: Colors.black),
                   ),

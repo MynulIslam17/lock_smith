@@ -7,89 +7,101 @@ import 'package:lock_smith_car_service/core/network/network_response.dart';
 import 'package:lock_smith_car_service/data/my_jobs_model.dart';
 
 class MyJobsController extends GetxController {
+  // 1. Persistent storage for current view
+  final List<JobModel> _allJobs = [];
 
-  // Private state variables
   Timer? _searchDebounce;
   JobDataResponse? _jobDataResponse;
   bool _isLoading = false;
   String? _errorMessage;
-  String? _currentStatus; ///this chack result  match with selected tabs
-  String _searchQuery = "";
+  String? _currentStatus;
 
-  // Public getters (safe access)
+  String _searchQuery = "";
+  bool _isMoreLoading = false;
+  int _currentPage = 1;
+
+  // Public getters
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
-  JobDataResponse? get jobDataResponse => _jobDataResponse;
 
-  List<JobModel> get myJobs => _jobDataResponse?.results ?? [];
+  // UI should use this list
+  List<JobModel> get myJobs => _allJobs;
 
-  bool get hasJobs =>myJobs.isNotEmpty;
+  bool get hasJobs => _allJobs.isNotEmpty;
+  bool get isMoreLoading => _isMoreLoading;
 
-  // Pagination info
   PaginationModel? get pagination => _jobDataResponse?.pagination;
-  int get totalJobs => pagination?.totalResults ?? 0;
   bool get hasMoreJobs => (pagination?.currentPage ?? 0) < (pagination?.totalPages ?? 0);
 
-
-
-// Search Logic
   void onSearchChanged(String query, String status) {
     _searchQuery = query;
-
-    // 1. Cancel the previous timer if the user is still typing
     if (_searchDebounce?.isActive ?? false) _searchDebounce!.cancel();
-
-    // 2. Start a new timer
     _searchDebounce = Timer(const Duration(milliseconds: 500), () {
-      fetchJobs(status); // This only runs after 500ms of no typing
+      fetchJobs(status);
     });
   }
-  Future<void> fetchJobs(String status) async {
-    _isLoading = true;
-    _errorMessage = null;
-    _jobDataResponse = null;
-    _currentStatus=status;
+
+  Future<void> fetchJobs(String status, {bool isLoadMore = false}) async {
+    // Handle Loading/Pagination State
+    if (isLoadMore) {
+      if (_isMoreLoading || !hasMoreJobs) return;
+      _isMoreLoading = true;
+      _currentPage++;
+    } else {
+      _isLoading = true;
+      _errorMessage = null;
+      _currentPage = 1;
+      _allJobs.clear(); // Clear for fresh search/tab
+      _jobDataResponse = null;
+    }
+
+    _currentStatus = status;
     update();
 
     try {
-      NetworkResponse response = await Get.find<NetworkCaller>()
-          .getRequest(url: AppUrl.myJobs(status,search: _searchQuery));
+      // Build dynamic URL with pagination
+      String originalUrl = AppUrl.myJobs(status, search: _searchQuery);
+      String separator = originalUrl.contains('?') ? '&' : '?';
+      String paginatedUrl = "$originalUrl${separator}page=$_currentPage&limit=10";
 
-      /// IGNORE stale responses from previous tabs
-      if(_currentStatus!=status){
-        return;
-      }
+      NetworkResponse response = await Get.find<NetworkCaller>().getRequest(url: paginatedUrl);
 
+      if (_currentStatus != status) return;
 
       if (response.isSuccess && response.body != null) {
+        // Store the new response object for metadata
         _jobDataResponse = JobDataResponse.fromJson(response.body!);
-        _errorMessage = null; // Clear error on success
+
+        if (_jobDataResponse != null) {
+          // Append data to our persistent controller list
+          _allJobs.addAll(_jobDataResponse!.results);
+        }
+        _errorMessage = null;
       } else {
-        // Handle API errors
         _errorMessage = response.errorMessage ?? "Failed to load jobs";
       }
-    } catch (e, stackTrace) {
-      if(_currentStatus!=status) return;
-
-      //  Handle network/other errors with logging
+    } catch (e) {
+      if (_currentStatus != status) return;
       _errorMessage = 'Network error. Please try again.';
-      print('Error fetching jobs: $e');
-      print('Stack trace: $stackTrace');
     } finally {
-      if(_currentStatus!=status) return;
-      _isLoading = false;
-      update(); // Notify UI that loading finished
+      if (_currentStatus == status) {
+        _isLoading = false;
+        _isMoreLoading = false;
+        update();
+      }
     }
   }
 
-  //   Clear data when needed
   void clearJobs() {
+    _allJobs.clear();
     _jobDataResponse = null;
     _errorMessage = null;
     update();
   }
+
   void clearSearch() {
     _searchQuery = "";
+    _currentPage = 1;
   }
 
   @override
@@ -97,5 +109,4 @@ class MyJobsController extends GetxController {
     _searchDebounce?.cancel();
     super.onClose();
   }
-
 }

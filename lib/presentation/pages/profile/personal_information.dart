@@ -456,7 +456,7 @@ class _PersonalInformationState extends State<PersonalInformation> {
               Expanded(
                 child: CustomTextField(
                   controller: _stateController,
-                  title: "State",
+                  title: "County",
                   hintText: "Enter County",
                   prefixIcon: const Icon(Icons.layers_outlined, color: AppColors.black400),
                 ),

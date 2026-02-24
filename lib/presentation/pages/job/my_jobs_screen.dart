@@ -24,6 +24,8 @@ class _MyJobsScreenState extends State<MyJobsScreen>
   late TabController _tabController;
   final searchControler = TextEditingController();
 
+  final ScrollController _scrollController = ScrollController();
+
   // SINGLE SOURCE OF TRUTH: Define tabs ONCE using your enum
   static const List<jobStatus> _tabs = [
     jobStatus.pending,
@@ -89,12 +91,26 @@ class _MyJobsScreenState extends State<MyJobsScreen>
     super.initState();
     _tabController = TabController(length: _tabs.length, vsync: this);
 
+
+    // Pagination Listener
+    _scrollController.addListener(() {
+      // If user scrolls to 90% of the content height
+      if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent * 0.9) {
+        final currentStatus = _tabs[_tabController.index];
+        // Trigger load more
+        myJobsController.fetchJobs(getJobStatus(currentStatus), isLoadMore: true);
+      }
+    });
+
+
     _tabController.addListener(() {
       if (!_tabController.indexIsChanging) {
-        //--when change index clear search--
         searchControler.clear();
         _fetchJobsForTab(_tabController.index);
-
+        // Reset scroll position when switching tabs
+        if (_scrollController.hasClients) {
+          _scrollController.jumpTo(0);
+        }
         setState(() {});
       }
     });
@@ -104,6 +120,7 @@ class _MyJobsScreenState extends State<MyJobsScreen>
   @override
   void dispose() {
     _tabController.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -111,6 +128,9 @@ class _MyJobsScreenState extends State<MyJobsScreen>
     final status = _tabs[index];
     myJobsController.fetchJobs(getJobStatus(status));
   }
+
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -144,9 +164,18 @@ class _MyJobsScreenState extends State<MyJobsScreen>
 
           body: Builder(
             builder: (context) {
+              // Get current status based on tab index
               final currentStatus = _tabs[_tabController.index];
               final headerLabel = _getHeaderLabel(currentStatus);
-              return _buildJobList(currentStatus, headerLabel);
+
+              return RefreshIndicator(
+                color: AppColors.red500,
+                onRefresh: () async {
+                  // Use the currentStatus derived above
+                  await myJobsController.fetchJobs(getJobStatus(currentStatus));
+                },
+                child: _buildJobList(currentStatus, headerLabel),
+              );
             },
           ),
         ),
@@ -158,8 +187,10 @@ class _MyJobsScreenState extends State<MyJobsScreen>
     return GetBuilder<MyJobsController>(
       builder: (controller) {
         final jobs = controller.myJobs;
+        final totalJobs = controller.pagination?.totalResults;
 
         return CustomScrollView(
+          controller: _scrollController,
           slivers: [
             // Header (always visible)
             SliverToBoxAdapter(
@@ -172,7 +203,7 @@ class _MyJobsScreenState extends State<MyJobsScreen>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      "$label (${controller.isLoading ? "_" : jobs.length})",
+                      "$label (${controller.isLoading ? "_" : totalJobs})",
                       style: AppTextStyle.sub_h3_18(),
                     ),
                     const SizedBox(height: 16),
@@ -273,6 +304,7 @@ class _MyJobsScreenState extends State<MyJobsScreen>
                 ),
               ),
             ] else ...[
+              // 1. Existing list of jobs
               SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 sliver: SliverList(
@@ -330,6 +362,25 @@ class _MyJobsScreenState extends State<MyJobsScreen>
                     );
                   }, childCount: jobs.length),
                 ),
+              ),
+
+              // 2. Pagination Loader (Appears at the very bottom)
+              if (controller.isMoreLoading)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 20),
+                    child: Center(
+                      child: SpinKitThreeBounce(
+                        color: AppColors.red500,
+                        size: 24,
+                      ),
+                    ),
+                  ),
+                ),
+
+              // 3. Bottom spacing so the last card doesn't touch the edge
+              const SliverToBoxAdapter(
+                child: SizedBox(height: 30),
               ),
             ],
           ],

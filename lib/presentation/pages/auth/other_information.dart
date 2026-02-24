@@ -54,11 +54,13 @@ class _OtherInformationState extends State<OtherInformation> {
   final addressLine1TEController=TextEditingController();
   final addressLine2TEController=TextEditingController();
   final cityTEController=TextEditingController();
+  final countyTEController=TextEditingController();//--county=>state
   final postCodeTEController=TextEditingController();
   final bankNameTEController=TextEditingController();
   final bankHolderNameTEController=TextEditingController();
   final sortCodeTEController=TextEditingController();
   final accountNumberTEController=TextEditingController();
+
 
 
   String? selectedCountry;
@@ -75,6 +77,7 @@ class _OtherInformationState extends State<OtherInformation> {
   String? _accountHolderError;
   String? _sortCodeError;
   String? _accountNumberError;
+  String? _countyError;
 
   bool _countryValidationTriggered = false;
 
@@ -98,6 +101,7 @@ class _OtherInformationState extends State<OtherInformation> {
       'address_line1': addressLine1TEController.text.trim(),
       'address_line2': addressLine2TEController.text.trim(),
       'city': cityTEController.text.trim(),
+       "state":countyTEController.text.trim(),
       'country': selectedCountry ?? "",
       'postal_code': postCodeTEController.text.trim(),
       'bank_name': bankNameTEController.text.trim(),
@@ -192,6 +196,13 @@ class _OtherInformationState extends State<OtherInformation> {
           setState(() => _cityError = "Required");
           isValid = false;
         }
+
+        if (countyTEController.text.trim().isEmpty) {
+          setState(() => _countyError = "Required");
+          isValid = false;
+        }
+
+
         if (postCodeTEController.text.trim().isEmpty) {
           setState(() => _postCodeError = "Required");
           isValid = false;
@@ -539,52 +550,75 @@ class _OtherInformationState extends State<OtherInformation> {
         ),
         const SizedBox(height: 16),
 
-        GestureDetector(
-          onTap: () {
-            showCountryPicker(
-              context: context,
-              showPhoneCode: false,
-              onSelect: (Country country) {
-                setState(() {
-                  selectedCountry = country.name;
-                  _countryValidationTriggered = false; // Clear error on selection
-                });
-              },
-              countryListTheme: CountryListThemeData(
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(20),
-                  topRight: Radius.circular(20),
-                ),
-                inputDecoration: InputDecoration(
-                  hintText: 'Search country',
-                  prefixIcon: const Icon(Icons.search),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+        Row(
+          children: [
+            Expanded(
+              child: CustomTextField(
+                controller: countyTEController,
+                title: "County",
+                hintText: "Enter County",
+                borderRadius: 8,
+                errorText: _postCodeError,
+                onChanged: (value)=>setState(() {
+                  _postCodeError=null;
+                }),
+              ),
+            ),
+
+            const SizedBox(width: 16),
+
+            Expanded(
+              child: GestureDetector(
+                onTap: () {
+                  showCountryPicker(
+                    context: context,
+                    showPhoneCode: false,
+                    onSelect: (Country country) {
+                      setState(() {
+                        selectedCountry = country.name;
+                        _countryValidationTriggered = false; // Clear error on selection
+                      });
+                    },
+                    countryListTheme: CountryListThemeData(
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(20),
+                        topRight: Radius.circular(20),
+                      ),
+                      inputDecoration: InputDecoration(
+                        hintText: 'Search country',
+                        prefixIcon: const Icon(Icons.search),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+                child: AbsorbPointer(
+                  child: CustomTextField(
+                    title: "Country", // ← Label stays BLACK (never turns red)
+                    hintText: selectedCountry ?? "Select Country",
+                    prefixIcon: const Icon(Icons.public_rounded),
+                    suffixIcon: Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      color: _countryValidationTriggered &&
+                          (selectedCountry == null || selectedCountry!.trim().isEmpty)
+                          ? Colors.red
+                          : Colors.grey,
+                    ),
+              
+                    errorText: _countryValidationTriggered &&
+                        (selectedCountry == null || selectedCountry!.trim().isEmpty)
+                        ? "Country is required"
+                        : null,
                   ),
                 ),
               ),
-            );
-          },
-          child: AbsorbPointer(
-            child: CustomTextField(
-              title: "Country", // ← Label stays BLACK (never turns red)
-              hintText: selectedCountry ?? "Select Country",
-              prefixIcon: const Icon(Icons.public_rounded),
-              suffixIcon: Icon(
-                Icons.keyboard_arrow_down_rounded,
-                color: _countryValidationTriggered &&
-                    (selectedCountry == null || selectedCountry!.trim().isEmpty)
-                    ? Colors.red
-                    : Colors.grey,
-              ),
-
-              errorText: _countryValidationTriggered &&
-                  (selectedCountry == null || selectedCountry!.trim().isEmpty)
-                  ? "Country is required"
-                  : null,
             ),
-          ),
+
+          ],
         ),
+
         const SizedBox(height: 16),
 
 
