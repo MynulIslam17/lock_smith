@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:lock_smith_car_service/presentation/controllers/jobs/all_jobs_controller.dart';
@@ -37,12 +38,29 @@ class _HomeScreenState extends State<HomeScreen> {
   final authController = Get.find<AuthController>();
   final allJobsController = Get.find<AllJobsController>();
 
+  final ScrollController _scrollController = ScrollController();
+
   @override
   void initState() {
     super.initState();
     _selectedDay = DateTime.now(); // Auto-select today
 
+    _scrollController.addListener(() {
+      if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent * 0.9) {
+        final formattedDate = DateParserHelper.toApiDate(_selectedDay);
+        allJobsController.fetchAllJobs(
+          date: formattedDate.isNotEmpty ? formattedDate : null,
+          isLoadMore: true, // Trigger pagination logic
+        );
+      }
+    });
+
     loadJobsForDate();
+  }
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 
   ///loads jobs for data
@@ -62,6 +80,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
       body: SafeArea(
         child: CustomScrollView(
+          controller: _scrollController,
           slivers: [
             SliverAppBar(
               toolbarHeight: 70,
@@ -250,15 +269,12 @@ class _HomeScreenState extends State<HomeScreen> {
             // 🔹 3. Job Cards List → use SliverList
             GetBuilder<AllJobsController>(builder: (controller){
 
-              // ✅ LOADING STATE: Show shimmer cards
-              if(controller.isLoading){
+
+              // LOADING STATE (Initial)
+              if (controller.isLoading) {
                 return SliverToBoxAdapter(
                   child: Column(
-                    children: [
-
-                      ...List.generate(2, (index)=>_buildShimmerCard())
-
-                    ],
+                    children: List.generate(2, (index) => _buildShimmerCard()),
                   ),
                 );
               }
@@ -336,16 +352,44 @@ class _HomeScreenState extends State<HomeScreen> {
 
 
 
-              return SliverList(
-                delegate: SliverChildBuilderDelegate((context, index) {
-                  final job=controller.jobs[index];
-                  return JobCard(
-                    job: job,
-                    onTap: () {
-                      Get.toNamed(AppRoutes.jobDetails,arguments: job);
-                    },
-                  );
-                }, childCount: controller.jobs.length),
+              // Success STATE with Pagination Spinner
+              return SliverMainAxisGroup(
+                slivers: [
+                  // 1. The main list of jobs
+                  SliverList(
+                    delegate: SliverChildBuilderDelegate(
+                          (context, index) {
+                        final job = controller.jobs[index];
+                        return JobCard(
+                          job: job,
+                          onTap: () {
+                            Get.toNamed(AppRoutes.jobDetails, arguments: job);
+                          },
+                        );
+                      },
+                      childCount: controller.jobs.length,
+                    ),
+                  ),
+
+                  // 2. The Pagination Spinner (Appears when fetching page 2, 3, etc.)
+                  if (controller.isMoreLoading)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 20),
+                        child: Center(
+                          child: SpinKitThreeBounce(
+                            color: AppColors.red500,
+                            size: 24,
+                          ),
+                        ),
+                      ),
+                    ),
+
+                  // 3. Extra bottom padding to ensure user can scroll past the last card
+                  const SliverToBoxAdapter(
+                    child: SizedBox(height: 50),
+                  ),
+                ],
               );
 
 

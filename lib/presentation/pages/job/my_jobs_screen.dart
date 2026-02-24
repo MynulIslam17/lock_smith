@@ -372,7 +372,7 @@ class _MyJobsScreenState extends State<MyJobsScreen>
                     child: Center(
                       child: SpinKitThreeBounce(
                         color: AppColors.red500,
-                        size: 24,
+                        size: 20,
                       ),
                     ),
                   ),
