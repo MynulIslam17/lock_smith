@@ -1,10 +1,18 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:get/get.dart';
 import 'package:lock_smith_car_service/presentation/controllers/%20profile/invoice_controller.dart';
 import 'package:lock_smith_car_service/presentation/widgets/custom_button.dart';
+import 'package:lock_smith_car_service/presentation/widgets/custom_image_container.dart';
+import 'package:path_provider/path_provider.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_text_style.dart';
+
+
+import 'package:pdf/widgets.dart' as pw;
 
 class JobInvoiceScreen extends StatefulWidget {
   const JobInvoiceScreen({super.key});
@@ -34,6 +42,59 @@ class _JobInvoiceScreenState extends State<JobInvoiceScreen> {
     } else {
       debugPrint('❌ Invalid or missing invoice ID: $args');
     }
+  }
+
+
+
+  Future<void> _downloadPdf() async {
+    final data = invoiceController.invoiceData;
+    if (data == null) return;
+
+    final receiver = data.receiver;
+    final job = data.job;
+
+    // Load Roboto font
+    final ttf = await rootBundle.load('assets/fonts/roboto_regular.ttf');
+    final robotoFont = pw.Font.ttf(ttf);
+
+    final pdf = pw.Document();
+
+    pdf.addPage(
+      pw.Page(
+        build: (context) => pw.Padding(
+          padding: const pw.EdgeInsets.all(24),
+          child: pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Text(
+                "INVOICE",
+                style: pw.TextStyle(font: robotoFont, fontSize: 24, fontWeight: pw.FontWeight.bold),
+              ),
+              pw.SizedBox(height: 20),
+              pw.Text(
+                "From: ${receiver?.traderName ?? '—'}",
+                style: pw.TextStyle(font: robotoFont),
+              ),
+              pw.Text(
+                "Name: ${receiver?.firstName ?? ''} ${receiver?.lastName ?? ''}",
+                style: pw.TextStyle(font: robotoFont),
+              ),
+              pw.Text(
+                "Address: ${receiver?.addressLine1 ?? ''}, ${receiver?.country ?? ''}",
+                style: pw.TextStyle(font: robotoFont),
+              ),
+              // … rest of your PDF content using `style: pw.TextStyle(font: robotoFont)`
+            ],
+          ),
+        ),
+      ),
+    );
+
+    final dir = await getApplicationDocumentsDirectory();
+    final file = File("${dir.path}/invoice_${data.transactionId}.pdf");
+    await file.writeAsBytes(await pdf.save());
+
+    Get.snackbar("Success", "Invoice saved to ${file.path}");
   }
 
   @override
@@ -125,20 +186,12 @@ class _JobInvoiceScreenState extends State<JobInvoiceScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Logo
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 12,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.red500,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      "Qeyys.",
-                      style: AppTextStyle.h4_24_600(color: Colors.white),
-                    ),
-                  ),
+                 CustomCachedImage(
+                   width: 100,
+                   height: 60,
+                   imageUrl: "assets/gifs/key.gif",
+
+                 ),
 
                   // Invoice Details
                   Flexible(
@@ -160,7 +213,7 @@ class _JobInvoiceScreenState extends State<JobInvoiceScreen> {
                                 : "—",
                           ),
                           const SizedBox(height: 6),
-                          _buildInfoRow("INVOICE NO", data.transactionId),
+                          _buildInfoRow("INVOICE NO", "TK${data.transactionId}"),
                           const SizedBox(height: 6),
                           _buildInfoRow("STATUS", data.status.toUpperCase()),
                         ],
@@ -332,6 +385,7 @@ class _JobInvoiceScreenState extends State<JobInvoiceScreen> {
               CustomButton(
                 onPressed: () {
                   // Download PDF
+                  _downloadPdf();
                 },
                 text: "Download PDF",
               ),
@@ -392,4 +446,17 @@ class _JobInvoiceScreenState extends State<JobInvoiceScreen> {
       ],
     );
   }
+
+
+
+
+
+
+
+
+
+
+
+
+
 }
