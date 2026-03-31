@@ -1,7 +1,7 @@
 abstract class AppUrl {
   /// base url=================================
   static const String baseUrl =
-      "https://mqf4rflf-6000.asse.devtunnels.ms/api/v1";
+      "https://wn85j8p6-6000.asse.devtunnels.ms/api/v1";
 
   /// ========================auth===================================
 
@@ -68,4 +68,11 @@ abstract class AppUrl {
 
   static String getSingleInvoice(String id) => "$baseUrl/invoice/find/$id";
   static const String changePass = "$baseUrl/auth/change-password";
+
+  static const String notification = "$baseUrl/notification/all";
+
+
+
+
+
 }

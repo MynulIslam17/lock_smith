@@ -70,6 +70,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     await allJobsController.fetchAllJobs(
       date: formattedDate.isNotEmpty ? formattedDate : null,
+
     );
   }
 
@@ -104,7 +105,9 @@ class _HomeScreenState extends State<HomeScreen> {
               leading: null,
               actions: [
                 OutlinedButton(
-                  onPressed: () {},
+                  onPressed: () {
+                    Get.toNamed(AppRoutes.notification);
+                  },
                   style: OutlinedButton.styleFrom(
                     shape: const CircleBorder(),
                     padding: const EdgeInsets.all(16),

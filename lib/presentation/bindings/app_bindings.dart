@@ -9,35 +9,20 @@ import 'package:lock_smith_car_service/presentation/controllers/common_controlle
 import 'package:lock_smith_car_service/presentation/controllers/common_controller/reusable_multipart_controller.dart';
 import 'package:lock_smith_car_service/presentation/controllers/jobs/my_jobs_controller.dart';
 
+import '../../core/network/network_controller.dart';
 import '../../core/network/set_up_client.dart';
 import '../../core/storage/auth_controller.dart';
 import '../controllers/jobs/attend_job_details_controller.dart';
 
-class AppBindings extends Bindings{
+class AppBindings extends Bindings {
   @override
   void dependencies() {
-    // TODO: implement dependencies
-
-    Get.put(AuthController());
-    Get.put(BottomNavController());
-
-   /// controller for network
-    Get.put(setUpNetworkClient());
-
-    /// common controllers
-    Get.put(BasePostController());
-    Get.put(BasePatchController());
-    Get.put(ReusableMultipartController());
-
-    ///jobs controller
-    Get.put(AllJobsController());
-    Get.put(MyJobsController());
-    Get.put(JobDetailsController());
-
-
-
-
-
+    Get.put(AuthController(), permanent: true);
+    Get.put(setUpNetworkClient(), permanent: true);
+    Get.put(BottomNavController(), permanent: true);
+    Get.put(BasePostController(), permanent: true);
+    Get.put(BasePatchController(), permanent: true);
+    Get.put(ReusableMultipartController(), permanent: true);
+    Get.put(NetworkController(), permanent: true);
   }
-
 }

@@ -1,4 +1,6 @@
 
+import 'package:lock_smith_car_service/presentation/bindings/bottom_nav_bindings.dart';
+import 'package:lock_smith_car_service/presentation/bindings/notification_binding.dart';
 import 'package:lock_smith_car_service/presentation/bindings/profile_bindings.dart';
 import 'package:lock_smith_car_service/presentation/pages/about/about_screen.dart';
 import 'package:lock_smith_car_service/presentation/pages/about/privacy_screen.dart';
@@ -14,6 +16,7 @@ import 'package:lock_smith_car_service/presentation/pages/auth/signup_screen.dar
 import 'package:lock_smith_car_service/presentation/pages/home/home_screen.dart';
 import 'package:lock_smith_car_service/presentation/pages/job/my_attempt_job_details.dart';
 import 'package:lock_smith_car_service/presentation/pages/job/job_details_screen.dart';
+import 'package:lock_smith_car_service/presentation/pages/notification/notification_screen.dart';
 import 'package:lock_smith_car_service/presentation/pages/profile/change_password_screen.dart';
 import 'package:lock_smith_car_service/presentation/pages/profile/job_invoice_screen.dart';
 import 'package:lock_smith_car_service/presentation/pages/profile/job_payment_history_scren.dart';
@@ -49,7 +52,7 @@ abstract class AppPages {
 
 
     ///====bottomNav
-    GetPage(name: AppRoutes.bottomNav, page:()=>MainBottomNav()),
+    GetPage(name: AppRoutes.bottomNav, page:()=>MainBottomNav(),binding: BottomNavBinding()),
 
     /// MyJobs
     GetPage(name: AppRoutes.jobDetails, page:()=>JobDetailsScreen()),
@@ -73,6 +76,11 @@ abstract class AppPages {
     GetPage(name: AppRoutes.support, page:()=>SupportScreen()),
     GetPage(name: AppRoutes.jobPaymentHistory, page:()=>JobPaymentHistoryScren(),binding:ProfileBindings()),
     GetPage(name: AppRoutes.jobInvoice, page:()=>JobInvoiceScreen(),binding: ProfileBindings()),
+
+
+    //notificaiton
+    GetPage(name: AppRoutes.notification, page:()=>NotificationScreen(),binding: NotificationBinding()),
+
 
 
   ];

@@ -24,11 +24,7 @@ class _MainBottomNavState extends State<MainBottomNav> {
 
 
 
-  final List<Widget> _screens = [
-    HomeScreen(),
-    MyJobsScreen(),
-    ProfileScreen()
-  ];
+
 
   final List<Map<String, String>> navItems = [
     {'icon': 'assets/icons/home.svg', 'label': 'Home'},
@@ -40,7 +36,17 @@ class _MainBottomNavState extends State<MainBottomNav> {
   Widget build(BuildContext context) {
 
     return GetBuilder<BottomNavController>(
+
+
       builder: (controller) {
+
+
+        final List<Widget> _screens = [
+          HomeScreen(),
+          MyJobsScreen(),
+          ProfileScreen(),
+        ];
+
         return Scaffold(
           backgroundColor: Colors.white,
           body: _screens[controller.currentIndex], // Using controller here

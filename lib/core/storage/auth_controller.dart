@@ -59,11 +59,20 @@ class AuthController extends GetxController {
     role = null;
   }
 
+  // Future<void> logout() async {
+  //   await clearUserData();
+  //   Get.offAllNamed(AppRoutes.login);
+  //   Get.find<BottomNavController>().reset();
+  //   update();
+  //
+  // }
+
   Future<void> logout() async {
     await clearUserData();
-    Get.find<BottomNavController>().reset();
-    update();
+
     Get.offAllNamed(AppRoutes.login);
+
+    Get.find<BottomNavController>().reset();
   }
 
   bool get isLoggedIn => accessToken != null;

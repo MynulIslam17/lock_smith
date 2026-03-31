@@ -5,38 +5,42 @@ import 'package:lock_smith_car_service/core/network/network_caller.dart';
 import 'package:lock_smith_car_service/core/network/network_response.dart';
 import 'package:lock_smith_car_service/data/all_jobs_model.dart';
 
+import '../../../core/storage/auth_controller.dart';
+
 class AllJobsController extends GetxController {
-  // ✅ 1. Persistent storage for current view
+  // Persistent list used by the UI
   final List<Job> _allJobs = [];
 
-  // Private state variables
+  // Private state
   JobsResponse? _jobsResponse;
   bool _isLoading = false;
-  String? _errorMessage;
-
-  // ✅ 2. Pagination State Variables
   bool _isMoreLoading = false;
+  String? _errorMessage;
   int _currentPage = 1;
 
-  // Public getters (safe access)
-  JobsResponse? get jobsResponse => _jobsResponse;
-
-  // ✅ 3.  use this list for jobs list
+  // Public getters
   List<Job> get jobs => _allJobs;
-
+  JobsResponse? get jobsResponse => _jobsResponse;
   bool get isLoading => _isLoading;
-  String? get errorMessage => _errorMessage;
-  bool get hasJobs => jobs.isNotEmpty;
-
-  // ✅ 4. Pagination Getters
   bool get isMoreLoading => _isMoreLoading;
-  // Note: Check your model if it's 'totalPages' or 'totalPage'
-  bool get hasMoreJobs => (_jobsResponse?.data?.pagination?.currentPage ?? 0) < (_jobsResponse?.data?.pagination?.totalPages ?? 0);
+  String? get errorMessage => _errorMessage;
+  bool get hasJobs => _allJobs.isNotEmpty;
+  bool get hasMoreJobs =>
+      (_jobsResponse?.data?.pagination?.currentPage ?? 0) <
+          (_jobsResponse?.data?.pagination?.totalPages ?? 0);
 
-  /// Fetch all jobs with optional filters
-  /// ✅ Updated to support isLoadMore
-  Future<void> fetchAllJobs({String? status, String? date, bool isLoadMore = false}) async {
-    // ✅ 5. Handle Loading/Pagination Logic
+  // ===========================================================
+  // FETCH — supports initial load and pagination
+  // ===========================================================
+  Future<void> fetchAllJobs({
+    String? status,
+    String? date,
+    bool isLoadMore = false,
+  }) async {
+
+    final token = Get.find<AuthController>().accessToken;
+    if (token == null || token.isEmpty) return;
+    // Guard: skip if already loading more or no more pages
     if (isLoadMore) {
       if (_isMoreLoading || !hasMoreJobs) return;
       _isMoreLoading = true;
@@ -45,54 +49,50 @@ class AllJobsController extends GetxController {
       _isLoading = true;
       _errorMessage = null;
       _currentPage = 1;
-      _allJobs.clear(); // Clear local list for fresh fetch
+      _allJobs.clear();
       _jobsResponse = null;
     }
 
-    update(); // Notify UI about loading state
+    update();
 
     try {
-      /// Build URL with filters
       final baseUrl = AppUrl.myServices(status: status, date: date);
+      final separator = baseUrl.contains('?') ? '&' : '?';
+      final url = '$baseUrl${separator}page=$_currentPage&limit=10';
 
-      // ✅ 6. Build dynamic URL with pagination
-      String separator = baseUrl.contains('?') ? '&' : '?';
-      final url = "$baseUrl${separator}page=$_currentPage&limit=1";
-
-      // Make API call
-      final NetworkResponse response = await Get.find<NetworkCaller>().getRequest(url: url);
+      // ✅ Controller only calls getRequest — no status codes here.
+      final NetworkResponse response =
+      await Get.find<NetworkCaller>().getRequest(url: url);
 
       if (response.isSuccess && response.body != null) {
         _jobsResponse = JobsResponse.fromJson(response.body!);
-
-        // ✅ 7. Store data in local list
-        if (_jobsResponse?.data?.results != null) {
-          _allJobs.addAll(_jobsResponse!.data!.results!);
-        }
-
-        // Clear error if successful
+        _allJobs.addAll(_jobsResponse?.data?.results ?? []);
         _errorMessage = null;
       } else {
-        // Handle API errors
-        _errorMessage = response.errorMessage ?? 'Failed to load jobs';
+        // errorMessage is already human-readable from NetworkCaller
+        _errorMessage = response.errorMessage;
       }
     } catch (e) {
-      // Handle network/other errors
-      _errorMessage = 'Network error. Please try again.';
+      // This catch is a last-resort safety net.
+      // NetworkCaller already converts all known exceptions internally.
+      _errorMessage = 'An unexpected error occurred. Please try again.';
     } finally {
-      // ✅ 8. Reset loading flags
       _isLoading = false;
       _isMoreLoading = false;
-      update(); // Notify UI that loading finished
+      update();
     }
   }
 
-  /// Refresh jobs (for pull-to-refresh)
+  // ===========================================================
+  // REFRESH — pull-to-refresh
+  // ===========================================================
   Future<void> refreshJobs({String? status, String? date}) async {
     await fetchAllJobs(status: status, date: date, isLoadMore: false);
   }
 
-  /// Clear all data (useful when changing filters)
+  // ===========================================================
+  // CLEAR — call when changing filters
+  // ===========================================================
   void clearJobs() {
     _allJobs.clear();
     _jobsResponse = null;

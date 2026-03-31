@@ -160,7 +160,7 @@ class _LoginScreenState extends State<LoginScreen> {
     String email = emailTEController.text.trim();
     String password = passwordTEController.text.trim();
 
-    if (email.trim().isEmpty || password.trim().isEmpty) {
+    if (email.trim().isEmpty || password.isEmpty) {
       SnackbarService.error("Email and password are required");
       return;
     }

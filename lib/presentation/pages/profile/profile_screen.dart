@@ -224,7 +224,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       child: ElevatedButton(
                         onPressed: () async{
                           await Get.find<AuthController>().logout();
-                          Get.offAllNamed(AppRoutes.login);
+
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.red500, // Specific Red from image

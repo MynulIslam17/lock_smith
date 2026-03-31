@@ -41,6 +41,10 @@ abstract class AppRoutes {
   static const jobInvoice="/jobInvoice";
 
 
+  //--notification
+
+  static const notification="/notification";
+
 
 
 
