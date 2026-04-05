@@ -1,16 +1,36 @@
-# lock_smith_car_service
+# Lock_Smith_Car_Service
 
-A new Flutter project.
+**Lock_Smith_Car_Service** is a Flutter-based mobile application that connects car owners with mechanics. Companies can post car repair jobs, and mechanics can bid to complete them. The app integrates **Google Maps** to help locate users and ensure efficient service.
 
-## Getting Started
+---
 
-This project is a starting point for a Flutter application.
+## Features
 
-A few resources to get you started if this is your first Flutter project:
+- **Job Posting**: Companies can post car-related jobs with detailed descriptions and requirements.
+- **Mechanic Bidding**: Mechanics can view available jobs and submit quotations.
+- **Job Assignment**: Companies select the winning mechanic based on bids.
+- **Job Completion Tracking**: Mechanics mark jobs as completed once finished.
+- **Payment Handling**: Payments are done manually, directly between the company and the mechanic.
+- **Google Maps Integration**: Users share their location to assist mechanics in reaching the site efficiently.
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+---
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Tech Stack
+
+- **Frontend**: Flutter
+- **Maps & Location**: Google Maps API
+- **State Management**: GetX (or your preferred Flutter state management)
+- **Other Packages**:
+    - Flutter ScreenUtil
+    - Image Picker
+    - Custom UI components
+
+---
+
+## Installation
+
+1. **Clone the repository**:
+
+```bash
+git clone https://github.com/yourusername/lock_smith_car_service.git
+cd lock_smith_car_service
