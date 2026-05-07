@@ -1,7 +1,7 @@
 # Lock_Smith_Car_Service
 
 **Lock_Smith_Car_Service** is a Flutter-based mobile application that connects car owners with mechanics. Companies can post car repair jobs, and mechanics can bid to complete them. The app integrates **Google Maps** to help locate users and ensure efficient service.
-
+![App Banner](assets/images/app_banner.png)
 ---
 
 ## Features
