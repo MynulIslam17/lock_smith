@@ -47,6 +47,10 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
       SnackbarService.error("Job data missing. Returning to jobs list");
       Future.delayed(Duration(seconds: 2), () => Get.back());
     }
+
+
+    print("${_job?.company?.profileUrl}=>>>>>>>>>>>>>>>>>>>>>>>>>>>>");
+
   }
 
   @override

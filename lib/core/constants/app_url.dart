@@ -1,7 +1,7 @@
 abstract class AppUrl {
   /// base url=================================
   static const String baseUrl =
-      "https://wn85j8p6-6000.asse.devtunnels.ms/api/v1";
+      "https://api.qeyys.co.uk/api/v1";
 
   /// ========================auth===================================
 

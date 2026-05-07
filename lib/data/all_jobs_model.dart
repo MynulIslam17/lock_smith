@@ -241,7 +241,7 @@ class Company {
       email: ParserHelper.getString(json['email']),
       role: ParserHelper.getString(json['role']),
       profileUrl: _sanitizeUrl(ParserHelper.getString(
-        json['profile_url'],
+        json['company_logo'],
         defaultValue: 'https://via.placeholder.com/150?text=No+Image',
       )),
     );

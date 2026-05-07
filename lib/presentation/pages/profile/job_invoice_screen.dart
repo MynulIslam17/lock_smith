@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
@@ -7,12 +8,14 @@ import 'package:get/get.dart';
 import 'package:lock_smith_car_service/presentation/controllers/%20profile/invoice_controller.dart';
 import 'package:lock_smith_car_service/presentation/widgets/custom_button.dart';
 import 'package:lock_smith_car_service/presentation/widgets/custom_image_container.dart';
+import 'package:open_file/open_file.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
+import 'package:permission_handler/permission_handler.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_text_style.dart';
 
-import 'package:pdf/pdf.dart'; // for PageFormat, PdfColors
+
 import 'package:pdf/widgets.dart' as pw; // for pw.Document, pw.Text, etc.
 
 class JobInvoiceScreen extends StatefulWidget {
@@ -43,158 +46,81 @@ class _JobInvoiceScreenState extends State<JobInvoiceScreen> {
     }
   }
 
-  //---download the pdf
+
+
+
   Future<void> _downloadPdf() async {
     final data = invoiceController.invoiceData;
     if (data == null) return;
 
-    final receiver = data.receiver;
-    final job = data.job;
+    try {
+      Get.snackbar("Processing", "Generating PDF...",
+          snackPosition: SnackPosition.BOTTOM);
 
-    // Load Roboto font
-    final ttf = await rootBundle.load('assets/fonts/roboto_regular.ttf');
-    final robotoFont = pw.Font.ttf(ttf);
+      // Font load
+      final ttf = await rootBundle.load('assets/fonts/roboto_regular.ttf');
+      final robotoFont = pw.Font.ttf(ttf);
 
-    final pdf = pw.Document();
+      final pdf = pw.Document();
 
-    pdf.addPage(
-      pw.Page(
-        // pageFormat: pw.PageFormat.a4,
-        margin: const pw.EdgeInsets.all(24),
-        build: (context) => pw.Column(
-          crossAxisAlignment: pw.CrossAxisAlignment.start,
-          children: [
-            // Header
-            pw.Text(
-              "INVOICE",
-              style: pw.TextStyle(
-                font: robotoFont,
-                fontSize: 24,
-                fontWeight: pw.FontWeight.bold,
-              ),
-            ),
-            pw.SizedBox(height: 16),
+      // PDF Design
+      pdf.addPage(
+        pw.Page(
+          margin: const pw.EdgeInsets.all(24),
+          build: (context) => pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Text("INVOICE",
+                  style: pw.TextStyle(
+                      font: robotoFont,
+                      fontSize: 24,
+                      fontWeight: pw.FontWeight.bold)),
+              pw.SizedBox(height: 16),
+              pw.Text("From: ${data.receiver?.traderName ?? '—'}",
+                  style: pw.TextStyle(font: robotoFont)),
+              pw.Text(
+                  "${data.receiver?.firstName ?? ''} ${data.receiver?.lastName ?? ''}",
+                  style: pw.TextStyle(font: robotoFont)),
+              pw.Text(
+                  "${data.receiver?.addressLine1 ?? ''}, ${data.receiver?.country ?? ''}, ${data.receiver?.location ?? ''}",
+                  style: pw.TextStyle(font: robotoFont)),
+              pw.SizedBox(height: 20),
 
-            // Sender Info
-            pw.Text(
-              "From: ${receiver?.traderName ?? '—'}",
-              style: pw.TextStyle(font: robotoFont, fontSize: 12),
-            ),
-            pw.Text(
-              "Name: ${receiver?.firstName ?? ''} ${receiver?.lastName ?? ''}",
-              style: pw.TextStyle(font: robotoFont, fontSize: 12),
-            ),
-            pw.Text(
-              "Address: ${receiver?.addressLine1 ?? ''}, ${receiver?.country ?? ''}, ${receiver?.location ?? ''}",
-              style: pw.TextStyle(font: robotoFont, fontSize: 12),
-            ),
-            pw.SizedBox(height: 16),
-
-            // Invoice Details
-            pw.Row(
-              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-              children: [
-                pw.Text(
-                  "DATE: ${data.createdAt != null ? "${data.createdAt!.day.toString().padLeft(2, '0')}.${data.createdAt!.month.toString().padLeft(2, '0')}.${data.createdAt!.year}" : '—'}",
-                  style: pw.TextStyle(font: robotoFont, fontSize: 12),
-                ),
-                pw.Text(
-                  "INVOICE NO: TK${data.transactionId}",
-                  style: pw.TextStyle(font: robotoFont, fontSize: 12),
-                ),
-                pw.Text(
-                  "STATUS: ${data.status.toUpperCase()}",
-                  style: pw.TextStyle(font: robotoFont, fontSize: 12),
-                ),
-              ],
-            ),
-            pw.SizedBox(height: 24),
-
-            // Job Table Header
-            pw.Container(
-              color: PdfColors.grey300,
-              padding: const pw.EdgeInsets.symmetric(
-                vertical: 6,
-                horizontal: 8,
-              ),
-              child: pw.Row(
+              pw.Row(
+                mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                 children: [
-                  pw.Expanded(
-                    flex: 3,
-                    child: pw.Text(
-                      "JOB TYPE",
-                      style: pw.TextStyle(
-                        font: robotoFont,
-                        fontWeight: pw.FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                  pw.Expanded(
-                    flex: 2,
-                    child: pw.Text(
-                      "VRN",
-                      style: pw.TextStyle(
-                        font: robotoFont,
-                        fontWeight: pw.FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                  pw.Expanded(
-                    flex: 2,
-                    child: pw.Text(
-                      "MODEL",
-                      style: pw.TextStyle(
-                        font: robotoFont,
-                        fontWeight: pw.FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                  pw.Expanded(
-                    flex: 2,
-                    child: pw.Text(
-                      "TOTAL (£)",
-                      textAlign: pw.TextAlign.right,
-                      style: pw.TextStyle(
-                        font: robotoFont,
-                        fontWeight: pw.FontWeight.bold,
-                      ),
-                    ),
-                  ),
+                  pw.Text("DATE: ${data.createdAt}",
+                      style: pw.TextStyle(font: robotoFont)),
+                  pw.Text("INVOICE: ${data.transactionId}",
+                      style: pw.TextStyle(font: robotoFont)),
                 ],
               ),
-            ),
 
-            // Job Table Row
-            pw.Container(
-              padding: const pw.EdgeInsets.symmetric(
-                vertical: 8,
-                horizontal: 8,
+              pw.SizedBox(height: 20),
+
+              pw.Container(
+                color: PdfColors.grey300,
+                padding: const pw.EdgeInsets.all(8),
+                child: pw.Row(
+                  children: [
+                    pw.Expanded(child: pw.Text("JOB TYPE", style: pw.TextStyle(font: robotoFont))),
+                    pw.Expanded(child: pw.Text("VRN", style: pw.TextStyle(font: robotoFont))),
+                    pw.Expanded(child: pw.Text("MODEL", style: pw.TextStyle(font: robotoFont))),
+                    pw.Expanded(
+                      child: pw.Text("TOTAL",
+                          textAlign: pw.TextAlign.right,
+                          style: pw.TextStyle(font: robotoFont)),
+                    ),
+                  ],
+                ),
               ),
-              child: pw.Row(
+
+              pw.Row(
                 children: [
+                  pw.Expanded(child: pw.Text(data.job?.jobType ?? "", style: pw.TextStyle(font: robotoFont))),
+                  pw.Expanded(child: pw.Text(data.job?.vrn ?? "", style: pw.TextStyle(font: robotoFont))),
+                  pw.Expanded(child: pw.Text(data.job?.model ?? "", style: pw.TextStyle(font: robotoFont))),
                   pw.Expanded(
-                    flex: 3,
-                    child: pw.Text(
-                      job?.jobType ?? "—",
-                      style: pw.TextStyle(font: robotoFont),
-                    ),
-                  ),
-                  pw.Expanded(
-                    flex: 2,
-                    child: pw.Text(
-                      job?.vrn ?? "—",
-                      style: pw.TextStyle(font: robotoFont),
-                    ),
-                  ),
-                  pw.Expanded(
-                    flex: 2,
-                    child: pw.Text(
-                      job?.model ?? "—",
-                      style: pw.TextStyle(font: robotoFont),
-                    ),
-                  ),
-                  pw.Expanded(
-                    flex: 2,
                     child: pw.Text(
                       "£${data.mechanicTotal.toStringAsFixed(2)}",
                       textAlign: pw.TextAlign.right,
@@ -203,84 +129,103 @@ class _JobInvoiceScreenState extends State<JobInvoiceScreen> {
                   ),
                 ],
               ),
-            ),
-            pw.SizedBox(height: 24),
 
-            // Pricing Summary
-            pw.Container(
-              padding: const pw.EdgeInsets.all(12),
-              decoration: pw.BoxDecoration(
-                border: pw.Border.all(color: PdfColors.grey400),
-              ),
-              child: pw.Column(
+              pw.SizedBox(height: 30),
+
+              pw.Row(
+                mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                 children: [
-                  pw.Row(
-                    mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                    children: [
-                      pw.Text(
-                        "Subtotal without VAT",
-                        style: pw.TextStyle(font: robotoFont),
-                      ),
-                      pw.Text(
-                        "£${(data.mechanicTotal - data.mechanicVat).toStringAsFixed(2)}",
-                        style: pw.TextStyle(font: robotoFont),
-                      ),
-                    ],
-                  ),
-                  pw.SizedBox(height: 6),
-                  pw.Row(
-                    mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                    children: [
-                      pw.Text(
-                        "VAT ${receiver?.vatRate ?? 0}% of 100",
-                        style: pw.TextStyle(font: robotoFont),
-                      ),
-                      pw.Text(
-                        "£${data.mechanicVat.toStringAsFixed(2)}",
-                        style: pw.TextStyle(font: robotoFont),
-                      ),
-                    ],
-                  ),
-                  pw.Divider(),
-                  pw.Row(
-                    mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                    children: [
-                      pw.Text(
-                        "TOTAL AMOUNT DUE",
-                        style: pw.TextStyle(
-                          font: robotoFont,
-                          fontWeight: pw.FontWeight.bold,
-                        ),
-                      ),
-                      pw.Text(
-                        "£${data.mechanicTotal.toStringAsFixed(2)}",
-                        style: pw.TextStyle(
-                          font: robotoFont,
-                          fontWeight: pw.FontWeight.bold,
-                        ),
-                      ),
-                    ],
+                  pw.Text("Subtotal", style: pw.TextStyle(font: robotoFont)),
+                  pw.Text(
+                    "£${(data.mechanicTotal - data.mechanicVat).toStringAsFixed(2)}",
+                    style: pw.TextStyle(font: robotoFont),
                   ),
                 ],
               ),
-            ),
-          ],
+
+              pw.Row(
+                mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                children: [
+                  pw.Text("VAT", style: pw.TextStyle(font: robotoFont)),
+                  pw.Text(
+                    "£${data.mechanicVat.toStringAsFixed(2)}",
+                    style: pw.TextStyle(font: robotoFont),
+                  ),
+                ],
+              ),
+
+              pw.Divider(),
+
+              pw.Row(
+                mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                children: [
+                  pw.Text("TOTAL",
+                      style: pw.TextStyle(
+                          font: robotoFont, fontWeight: pw.FontWeight.bold)),
+                  pw.Text(
+                    "£${data.mechanicTotal.toStringAsFixed(2)}",
+                    style: pw.TextStyle(
+                        font: robotoFont, fontWeight: pw.FontWeight.bold),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
-      ),
-    );
+      );
 
-    // Save to Downloads folder
-    final downloadsDir = Directory('/storage/emulated/0/Download');
-    if (!downloadsDir.existsSync()) downloadsDir.createSync(recursive: true);
+      final bytes = await pdf.save();
 
-    final file = File("${downloadsDir.path}/invoice_${data.transactionId}.pdf");
-    await file.writeAsBytes(await pdf.save());
+      final fileName =
+          "invoice_${data.transactionId}_${DateTime.now().millisecondsSinceEpoch}.pdf";
 
-    Get.snackbar(
-      "Success",
-      "Invoice saved to Downloads folder",
-      snackPosition: SnackPosition.BOTTOM,
-    );
+      String savedPath = '';
+
+      // ✅ ANDROID
+      if (Platform.isAndroid) {
+        if (!await Permission.storage.request().isGranted) {
+          Get.snackbar("Permission Denied", "Storage permission required");
+          return;
+        }
+
+        final dir = Directory('/storage/emulated/0/Download');
+
+        if (!await dir.exists()) {
+          await dir.create(recursive: true);
+        }
+
+        final file = File('${dir.path}/$fileName');
+
+        await file.writeAsBytes(bytes);
+
+        savedPath = file.path;
+      }
+
+      // ✅ IOS
+      else {
+        final dir = await getApplicationDocumentsDirectory();
+        final file = File('${dir.path}/$fileName');
+        await file.writeAsBytes(bytes);
+        savedPath = file.path;
+      }
+
+      // ✅ Success
+      Get.snackbar(
+        "Success ✅",
+        "Saved in Download folder",
+        snackPosition: SnackPosition.BOTTOM,
+      );
+
+      print("Saved Path: $savedPath");
+
+      // Open file
+      await OpenFile.open(savedPath);
+
+    } catch (e) {
+      Get.snackbar("Error ❌", e.toString(),
+          snackPosition: SnackPosition.BOTTOM);
+      debugPrint("PDF Error: $e");
+    }
   }
 
   @override
